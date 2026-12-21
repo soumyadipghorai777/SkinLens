@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, "Helvetica Neue", sans-serif;
+  --font-display: ui-serif, Georgia, "Times New Roman", Times, serif;
+
+  --color-cream: #faf8f5;
+  --color-paper: #fff;
+  --color-ink: #18181b;
+  --color-ink-soft: #52525b;
+  --color-muted: #86868b;
+  --color-line: #e5e5e7;
+  --color-line-strong: #d1d1d6;
+
+  --color-sun: #ff5f00;
+  --color-sun-deep: #e83e8c;
+  --color-sun-soft: #fff7f0;
+  --color-butter: #faf0db;
+  --color-butter-soft: #faf8f1;
+  --color-moss: #0f0f0f;
+  --color-moss-soft: #e4e4e7;
+  --color-warn: #c41e3a;
+  --color-warn-soft: #fef2f2;
+  --color-berry: #a80036;
+  --color-berry-soft: #fdf4f8;
+  --color-sky: #0083a5;
+  --color-sky-soft: #eff6ff;
+  --color-lilac: #7c3aed;
+  --color-lilac-soft: #f5e9fc;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-butter);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sun);
+    outline-offset: 3px;
+  }
+
+  button,
+  [role="button"],
+  select {
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .page-container {
+    @apply mx-auto w-full max-w-[1280px] px-6 sm:px-8 lg:px-10;
+  }
+
+  .eyebrow {
+    @apply text-[10px] font-extrabold uppercase tracking-[0.15em] text-muted;
+  }
+
+  .display-title {
+    @apply font-display font-medium tracking-[-0.01em];
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-paper transition duration-200 hover:bg-moss active:scale-[0.98];
+  }
+
+  .btn-sun {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-sun px-6 py-3 text-sm font-bold text-white transition duration-200 hover:bg-sun-deep active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-full border border-line-strong bg-paper px-6 py-3 text-sm font-bold text-ink transition duration-200 hover:border-ink hover:bg-white active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-bold text-ink-soft transition duration-200 hover:bg-white/80 hover:text-ink;
+  }
+
+  .card-surface {
+    @apply rounded-[1.5rem] border border-line bg-paper;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[9px] font-bold leading-none;
+  }
+
+  .prose-copy p {
+    @apply text-[14px] leading-relaxed text-ink-soft;
+  }
+
+  .prose-copy p + p {
+    @apply mt-2;
+  }
+}
+
+/* --- Motion / reveal animations --- */
+
+/* Subtle fade-in for sections on scroll */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Staggered child fade-in */
+@keyframes fade-in-children {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Product image hover lift */
+@keyframes image-lift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+/* Soft pulse on active filter/claim pill */
+@keyframes pill-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in-children {
+  animation: fade-in-children 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-image-lift {
+  animation: image-lift 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-in-up,
+  .animate-fade-in-children,
+  .animate-image-lift {
+    animation: none !important;
+    opacity: 1;
+  }
 }

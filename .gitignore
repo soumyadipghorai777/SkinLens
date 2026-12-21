@@ -32,9 +32,22 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.local.example
+
+# local SQLite sidecar files (the .db itself is committed while the app is local-first)
+data/*.db-shm
+data/*.db-wal
 
 # vercel
 .vercel
+
+# python (image pipeline worker)
+__pycache__/
+*.py[cod]
+.venv/
+
+# image pipeline worker state: queue, previews, local provenance log
+workers/.state/
 
 # typescript
 *.tsbuildinfo

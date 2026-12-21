@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "claude-mem": {
+      "command": "C:\\Users\\Soumy\\AppData\\Local\\hermes\\node\\node.exe",
+      "args": [
+        "C:\\Users\\Soumy\\.claude\\plugins\\marketplaces\\thedotmack\\plugin\\scripts\\mcp-server.cjs"
+      ]
+    }
+  }
+}

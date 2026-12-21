@@ -6,21 +6,41 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "db:ingest": "tsx scripts/ingest-url.ts",
+    "images:setup": "python -m pip install -r workers/image_pipeline/requirements.txt",
+    "images:test": "python -m unittest discover -s workers/image_pipeline/tests -t .",
+    "images:status": "python -m workers.image_pipeline.cli status",
+    "images:seed": "python -m workers.image_pipeline.cli seed",
+    "images:backfill": "python -m workers.image_pipeline.cli backfill",
+    "images:worker": "python -m workers.image_pipeline.cli run --watch",
+    "check": "npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "better-sqlite3": "^13.2.0",
+    "clsx": "^2.1.1",
+    "csv-parse": "^7.0.3",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

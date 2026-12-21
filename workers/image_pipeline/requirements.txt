@@ -1,0 +1,10 @@
+# Runtime dependencies for the SkinLens product image worker.
+#
+#   python -m pip install -r workers/image_pipeline/requirements.txt
+#
+# httpx    — page + image downloads and Supabase REST calls
+# Pillow   — decode, validate and optimise images (WebP)
+# psycopg  — Supabase Queues (PGMQ) + direct Postgres access
+httpx>=0.27
+Pillow>=10.4
+psycopg[binary]>=3.2

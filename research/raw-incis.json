@@ -1,0 +1,141 @@
+{
+  "generatedOn": "2026-12-19",
+  "note": "Raw INCI strings exactly as captured from brand pages or retailer labels. Treat data/csv as the importable source of truth.",
+  "products": {
+    "minimalist-multi-vitamin-sunscreen": {
+      "name": "Minimalist SPF 50 Sunscreen (Multi-Vitamin)",
+      "brand": "Minimalist",
+      "sourceTitle": "Minimalist — SPF 50 Sunscreen (Multi-Vitamin) product page",
+      "sourceUrl": "https://beminimalist.co/products/multi-vitamin-spf-50",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "official_with_notes",
+      "rawInci": "Aqua, Octocrylene, Diisopropyl Adipate, Propylene Glycol Dicaprylate/Dicaprate, C12-15 Alkyl Benzoate, Diisopropyl Sebacate, Butyl Methoxydibenzoylmethane, Isododecane, Niacinamide, Arachidyl Alcohol, Behenyl Alcohol, Arachidyl Glucoside, Caprylic/Capric Triglyceride, Titanium Dioxide, Ethylhexyl Triazone, PEG-100 Stearate, Glyceryl Stearate, Butylene Glycol, Linoleic Acid, Linolenic Acid, Panthenol, Sodium Hyaluronate, Allantoin, Tocopherol Acetate, Retinol, Polysorbate 20, Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer, Xanthan Gum, Polyacrylate Crosspolymer-6, Silica, Acacia Gum, Phenoxyethanol, Ethylhexylglycerin, Trisodium Ethylenediamine Disuccinate"
+    },
+    "requil-ultra-matte-dry-touch-sunscreen": {
+      "name": "Re'equil Ultra Matte Dry Touch Sunscreen Gel SPF 50 PA++++",
+      "brand": "Re'equil",
+      "sourceTitle": "Re'equil — Ultra Matte Dry Touch Sunscreen Gel SPF 50 PA++++ product page",
+      "sourceUrl": "https://www.requil.com/products/ultra-matte-dry-touch-sunscreen-gel-spf-50-pa",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "official_with_notes",
+      "rawInci": "Cyclopentasiloxane, Dimethicone/Vinyl Dimethicone Crosspolymer, Ethylhexyl Methoxycinnamate, Caprylyl Methicone, Neopentyl Glycol Diheptanoate, Diethylhexyl Butamido Triazone, Zinc Oxide, Diethylamino Hydroxybenzoyl Hexyl Benzoate, PEG-12 Dimethicone/PPG-20 Crosspolymer, Tapioca Starch, Titanium Dioxide, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Caprylic/Capric Triglyceride, Dicaprylyl Carbonate, Physalis Angulata Extract, Alumina, Triethoxycaprylylsilane, Polymethylsilsesquioxane, Simethicone, Dimethylmethoxy Chromanol, Tocopherol, Fragrance"
+    },
+    "derma-co-hyaluronic-sunscreen-aqua-gel": {
+      "name": "The Derma Co 1% Hyaluronic Sunscreen Aqua Gel SPF 50 PA++++",
+      "brand": "The Derma Co",
+      "sourceTitle": "The Derma Co — 1% Hyaluronic Sunscreen Aqua Gel product page",
+      "sourceUrl": "https://thedermaco.com/products/1-hyaluronic-sunscreen-aqua-gel",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "cross_checked_with_conflicts",
+      "rawInci": "Aqua, C12-15 Alkyl Benzoate, Ethylhexyl Methoxycinnamate, Dimethicone, Sodium Acrylates Copolymer, Butyl Methoxydibenzoylmethane, Hyaluronic Acid, Glycerin, Benzophenone-3, 1,3-Butylene Glycol, Phenoxyethanol, Lecithin, Aloe Barbadensis (Aloe Vera) Leaf Juice, Xylitol, Glucose, Sodium Levulinate, Phospholipids, Propylene Glycol, Ethoxydiglycol, Anhydroxylitol, Oxothiazolidine, Helianthus Annuus (Sunflower) Seed Oil, Glyceryl Stearate, Allantoin, D-Alpha Tocopheryl Acetate, Phoenix Dactylifera Extract, Vaccinum Sect. Cyanococcus (Blueberry) Fruit Extract, Citrus Paradisi (Grapefruit) Extract, Zinc Oxide, Cyclopentasiloxane, PEG-10 Dimethicone, E-Ascorbic Acid, C9-12 Alkane, Hydrogen Dimethicone, Titanium Dioxide, Aluminum Hydroxide, Polyhydroxystearic Acid"
+    },
+    "deconstruct-gel-sunscreen": {
+      "name": "Deconstruct Gel Sunscreen for Oily Skin SPF 50 PA++++",
+      "brand": "Deconstruct",
+      "sourceTitle": "Deconstruct — Gel Sunscreen for Oily Skin product page",
+      "sourceUrl": "https://thedeconstruct.in/products/gel-sunscreen-for-oily-skin",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "official_with_notes",
+      "rawInci": "Aqua, C12-C15 Alkyl Benzoate, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Triazone, Bis Ethylhexyloxyphenol Methoxyphenyl Triazine, Phospholipids, Polysorbate 80, 1,3-Butylene Glycol, Glycerin, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Decyl Glucoside, Propylene Glycol, Xanthan Gum, Octyl Salicylate, Cetearyl Olivate, Sorbitan Olivate, Coco-Caprylate/Caprate, Polyglyceryl-2 Isostearate/Dimer Dilinoleate Copolymer, Squalane, Butyloctyl Salicylate, Sodium Carbomer, Glyceryl Dibehenate, Phenoxyethanol, Ethylhexylglycerin, Hydrated Silica, Sodium Gluconate, Dehydroxanthan Gum, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Triethanolamine"
+    },
+    "dot-key-vitamin-c-e-sunscreen": {
+      "name": "Dot & Key Vitamin C + E Super Bright Sunscreen SPF 50+ PA++++",
+      "brand": "Dot & Key",
+      "sourceTitle": "Dot & Key — Vitamin C + E Super Bright Sunscreen product page",
+      "sourceUrl": "https://www.dotandkey.com/products/dot-and-key-vitamin-c-e-spf-50-pa-face-sunscreen-for-glowing-skin-uv-protection-for-dull-skin",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "cross_checked_with_conflicts",
+      "rawInci": "Water, Ethylhexyl Methoxycinnamate (and) Butyl Methoxy Dibenzoylmethane (and) Benzophenone-3 (and) Phospholipids (and) 1,3-Butylene Glycol, Isododecane, Dicaprylyl Carbonate, Glycerin, Titanium Dioxide (and) Silica (and) Dimethicone, Caprylic/Capric Triglyceride, Glyceryl Citrate/Lactate/Linoleate/Oleate, Propanediol, Niacinamide, Ascorbyl Glucoside, Tocopheryl Acetate, Fructooligosaccharides (and) Beta Vulgaris (Beet) Root Extract, Terminalia Ferdinandiana (Kakadu Plum) Fruit Extract, Citrus Sinensis (Blood Orange) Fruit Extract, Sodium Gluconate, Xanthan Gum, Polyacrylate Crosspolymer-6, Polyacrylate-13 (and) Polyisobutene (and) Polysorbate 20, Phenoxyethanol (and) Ethylhexylglycerin (and) Octenidine HCl"
+    },
+    "foxtale-glow-sunscreen": {
+      "name": "Foxtale Glow Sunscreen SPF 50 PA++++ (Golden Hour Glow)",
+      "brand": "Foxtale",
+      "sourceTitle": "Foxtale — Glow Sunscreen SPF 50 product page",
+      "sourceUrl": "https://foxtale.in/products/50-glow-sunscreen",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "official_with_notes",
+      "rawInci": "Aqua, C12-15 Alkyl Benzoate, Propylene Glycol, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Decyl Glucoside, Xanthan Gum, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Cetearyl Olivate, Sorbitan Olivate, Ethylhexyl Triazone, Dimethicone, Niacinamide, Glyceryl Monostearate, Phenoxyethanol, Ethylhexylglycerin, Octenidine HCl, Ethyl Ascorbic Acid, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Tocopherol, Aminomethyl Propanol, Disodium EDTA, Simethicone, Allergen Free Fragrance"
+    },
+    "wishcare-niacinamide-oil-balance-sunscreen": {
+      "name": "WishCare Niacinamide Oil Balance Fluid Sunscreen SPF 50 PA++++",
+      "brand": "WishCare",
+      "sourceTitle": "WishCare — Niacinamide Oil Balance Fluid Sunscreen product page",
+      "sourceUrl": "https://www.mywishcare.com/products/niacinamide-oil-balance-fluid-spf-50-sunscreen",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "official_with_notes",
+      "rawInci": "Aqua, Cyclopentasiloxane, Octyl Salicylate, Niacinamide, Silica, Avobenzone, Octocrylene, Butylene Glycol, Glycerin, Homosalate, Tapioca Starch, Neopentyl Glycol Diheptanoate, AMPS/HEMA Crosspolymer (and) C13-15 Alkane (and) Coco-Glucoside, Octyldodecanol, Polysorbate 20, Zinc Oxide, Titanium Dioxide, Oats Extract, Zinc PCA, Cetearyl Olivate (and) Sorbitan Olivate, Ceramide AP, Ceramide NP, Ceramide EOS, D-Panthenol, Centella Asiatica Extract, Ethylhexylglycerin, Phenoxyethanol, Coco-Glucoside, Xanthan Gum, Tocopherol Acetate, Hyaluronic Acid, Citric Acid"
+    },
+    "dot-key-strawberry-dew-tinted-sunscreen": {
+      "name": "Dot & Key Strawberry Dew Tinted Sunscreen SPF 50+ PA++++",
+      "brand": "Dot & Key",
+      "sourceTitle": "Dot & Key — Strawberry Dew Tinted Sunscreen SPF 50+ PA++++ product page",
+      "sourceUrl": "https://www.dotandkey.com/products/strawberry-dew-tinted-sunscreen-spf-50-pa",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "cross_checked_with_conflicts",
+      "rawInci": "Aqua, Ethylhexyl Methoxycinnamate (and) Butyl Methoxydibenzoylmethane (and) Benzophenone-3 (and) Phospholipids (and) 1,3-Butylene Glycol, Isododecane, Glycerin, Phenyl Trimethicone, Propanediol, Glyceryl Citrate/Lactate/Linoleate/Oleate, Titanium Dioxide (and) Triethoxycaprylylsilane (and) Polyhydroxystearic Acid, Cyclopentasiloxane, Cyclopentasiloxane (and) Dimethicone Crosspolymer, Caprylic/Capric Triglyceride, Dicaprylyl Carbonate, Zea Mays (Corn) Starch, Fragaria Ananassa (Strawberry) Fruit Extract, Sodium Hyaluronate, Niacinamide, Panthenol, Tocopheryl Acetate, Polyglyceryl-3 Polyricinoleate, Xanthan Gum, Polyacrylate Crosspolymer-6, Polyacrylate-13 (and) Polyisobutene (and) Polysorbate 20, Sodium Gluconate, Phenoxyethanol (and) Ethylhexylglycerin, Disodium EDTA, CI 77491 (and) Triethoxycaprylylsilane (and) Polyhydroxystearic Acid, CI 77492 (and) Triethoxycaprylylsilane (and) Polyhydroxystearic Acid, CI 77499 (and) Triethoxycaprylylsilane (and) Polyhydroxystearic Acid"
+    },
+    "uv-doux-silicone-sunscreen-gel": {
+      "name": "UV Doux Silicone Sunscreen Gel SPF 50 PA+++",
+      "brand": "UV Doux",
+      "sourceTitle": "UV Doux — Silicone Sunscreen Gel SPF 50 PA+++ product information",
+      "sourceUrl": "https://www.uvdoux.com/uv-doux-sunscreen-gel",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "official_with_notes",
+      "rawInci": "Cyclopentasiloxane, Dimethicone Crosspolymer, C12-15 Alkyl Benzoate, Silicone Elastomer Blend, Octyl Methoxycinnamate, Caprylyl Methicone, Diethylhexyl Butamido Triazone, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Zinc Oxide, Titanium Dioxide, Diethylhexyl Syringylidenemalonate, Caprylic/Capric Triglyceride, Bemotrizinol, Fragrance"
+    },
+    "dr-sheths-ceramide-vitamin-c-sunscreen": {
+      "name": "Dr. Sheth's Ceramide & Vitamin C Sunscreen SPF 50+ PA++++",
+      "brand": "Dr. Sheth's",
+      "sourceTitle": "Dr. Sheth's — Ceramide & Vitamin C Sunscreen 80 g (current pack) and clinical page",
+      "sourceUrl": "https://www.drsheths.com/products/ceramide-vitamin-c-sunscreen-80g",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "cross_checked_with_conflicts",
+      "rawInci": "Aqua, Propylene Glycol, Terephthalylidene Dicamphor Sulfonic Acid, Butyl Methoxydibenzoylmethane, Phenylbenzimidazole Sulfonic Acid, Ethylhexyl Methoxycinnamate, Ethyl Ascorbic Acid, Isododecane, Glycerin, Tapioca Starch, Cyclopentasiloxane, PEG/PPG-18/18 Dimethicone, Triethanolamine, Caprylic/Capric Triglyceride, Ammonium Acryloyldimethyltaurate/VP Copolymer, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Decyl Glucoside, Xanthan Gum, Dimethicone, Laminaria Digitata Extract, Hydrogenated Lecithin, Cetyl-PG Hydroxyethyl Palmitamide, Ceramide EOP, Ceramide NG, Ceramide NP, Ceramide AS, Ceramide AP, Cholesterol, 2-Hexanediol, Hyaluronic Acid, Terminalia Ferdinandiana (Kakadu Plum) Fruit Extract, Niacinamide, Ethylhexyl Salicylate, Dicaprylyl Carbonate, Dimethicone Crosspolymer, Glyceryl Stearate, Cetearyl Olivate, Sorbitan Olivate, Cetearyl Alcohol, Ceteareth-20, Phenoxyethanol, Ethylhexylglycerin, Xylitylglucoside, Anhydroxylitol, Xylitol, Sodium Polyacrylate, Polyester-7, Neopentyl Glycol Diheptanoate, Glycyrrhiza Glabra (Licorice) Root Extract, Capsicum Annuum Fruit Extract, Aloe Barbadensis (Aloe Vera) Extract, Biosaccharide Gum-4, Chamomilla Recutita (Chamomile) Flower Extract, Tocopheryl Acetate, Allantoin, Sodium Gluconate, Butylated Hydroxytoluene, Zinc Oxide"
+    },
+    "aqualogica-glow-dewy-sunscreen": {
+      "name": "Aqualogica Glow+ Dewy Gel Sunscreen SPF 50+ PA++++",
+      "brand": "Aqualogica",
+      "sourceTitle": "Aqualogica — Glow+ Dewy Gel Sunscreen 125 g product page",
+      "sourceUrl": "https://aqualogica.in/products/glow-dewy-sunscreen-125g",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "official_with_notes",
+      "rawInci": "Aqua, Isododecane, Propylene Glycol, Butyl Methoxydibenzoylmethane, Terephthalylidene Dicamphor Sulfonic Acid, Glycerin, Ethylhexyl Methoxycinnamate, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Decyl Glucoside, Phenylbenzimidazole Sulfonic Acid, Hyaluronic Acid, Ethyl Ascorbic Acid, Triethanolamine, Caprylic/Capric Triglyceride, Ammonium Acryloyldimethyltaurate/VP Copolymer, Tapioca Starch, Dicaprylyl Carbonate, Ethylhexyl Salicylate, Dimethicone, Cyclopentasiloxane, Cetearyl Alcohol, Ceteareth-20, Cetearyl Olivate, Sorbitan Olivate, Phenoxyethanol, Ethylhexylglycerin, Glyceryl Stearate, Carica Papaya Fruit Extract, Glyceryl Glucoside, Niacinamide, Polyester-7, Neopentyl Glycol Diheptanoate, Sodium Polyacrylate, Ethoxydiglycol, Biosaccharide Gum-4, 1,2-Hexanediol, Capsicum Annuum Fruit Extract, Xanthan Gum, Tocopheryl Acetate, Sodium Gluconate, Laminaria Digitata Extract, Cetyl-PG Hydroxyethyl Palmitamide, Ceramide EOP, Ceramide NG, Ceramide NP, Ceramide AS, Ceramide AP, Panthenol, Butylated Hydroxytoluene"
+    },
+    "plum-niacinamide-rice-water-sunscreen": {
+      "name": "Plum 2% Niacinamide & Rice Water SPF 50 PA++++ Hybrid Sunscreen",
+      "brand": "Plum Goodness",
+      "sourceTitle": "Plum — 2% Niacinamide & Rice Water SPF 50 PA++++ Hybrid Sunscreen product page",
+      "sourceUrl": "https://plumgoodness.com/products/plum-2-niacinamide-rice-water-spf-50-pa-sunscreen-reduces-blemishes-brightens-skin-protects-from-uva-uvb-rays-fragrance-free-all-skin-types-100-vegan",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "official_with_notes",
+      "rawInci": "Aqua, Ethylhexyl Methoxycinnamate, Butyl Methoxydibenzoylmethane, Benzophenone-3, Phospholipids, 1,3-Butylene Glycol, Propanediol, Niacinamide, Glycerin, Titanium Dioxide, Rice Ferment Filtrate, Oryza Sativa (Rice) Extract, Aluminum Hydroxide, Benzyl Alcohol, Hydroxyacetophenone, Stearic Acid, Caprylyl Glycol, Ammonium Acryloyldimethyltaurate/VP Copolymer, Sodium Polyacryloyldimethyl Taurate, Sodium Benzoate, Potassium Sorbate, Sodium Gluconate, D-Panthenol"
+    },
+    "la-shield-fisico-sunscreen": {
+      "name": "La Shield Fisico Matte Mineral Sunscreen Gel SPF 50+ PA++++",
+      "brand": "La Shield",
+      "sourceTitle": "La Shield Fisico Matte — 2026 retail listings with the current full label",
+      "sourceUrl": "https://sastasundar.com/order-otc/la-shield-fisico-matte-spf-50-pa-sunscreen-gel-50-g-ryzgfgw",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "cross_checked_with_conflicts",
+      "rawInci": "Cyclopentasiloxane, Zinc Oxide, C12-15 Alkyl Benzoate, Dimethicone, Dimethicone Crosspolymer, Dimethicone/Vinyl Dimethicone Crosspolymer, Caprylyl Methicone, Isostearic Acid, Polyhydroxystearic Acid, Coco-Caprylate/Caprate, PEG-12 Dimethicone/PPG-20 Crosspolymer, Silica, Polyglyceryl-3 Polyricinoleate, Polymethylsilsesquioxane, Tocopheryl Acetate"
+    },
+    "neutrogena-ultra-sheer-dry-touch-sunscreen": {
+      "name": "Neutrogena Ultra Sheer Dry Touch Sunscreen SPF 50+ PA++++",
+      "brand": "Neutrogena",
+      "sourceTitle": "Neutrogena India — Ultra Sheer Dry Touch Sunblock SPF 50+ PA++++ product page",
+      "sourceUrl": "https://neutrogena.in/sun/ultra-sheer-sunscreen",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "official_with_notes",
+      "rawInci": "Water, Homosalate, Octocrylene, Butyl Methoxydibenzoylmethane, Ethylhexyl Salicylate, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Ethylhexyl Triazone, Glycerin, Aluminum Starch Octenylsuccinate, Sodium Potassium Aluminum Silicate, Diisopropyl Adipate, Potassium Cetyl Phosphate, Phenoxyethanol, Triacontanyl PVP, Cetyl Alcohol, Glyceryl Stearate, Hydroxyacetophenone, Silica, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Tocopheryl Acetate, Hydrolyzed Jojoba Esters, PEG-75 Stearate, Titanium Dioxide (nano), Dimethicone, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Titanium Dioxide, Ceteth-20, Fragrance, Steareth-20, Acrylates/Dimethicone Copolymer, Disodium EDTA, Jojoba Esters, Sodium Hydroxide"
+    },
+    "dot-key-watermelon-cooling-sunscreen": {
+      "name": "Dot & Key Watermelon Cooling Sunscreen SPF 50+ PA++++",
+      "brand": "Dot & Key",
+      "sourceTitle": "Dot & Key — Watermelon Cooling Sunscreen SPF 50+ PA++++ product page (2026 formula)",
+      "sourceUrl": "https://www.dotandkey.com/products/watermelon-cooling-spf-50-face-sunscreen",
+      "checkedOn": "2026-12-19",
+      "verificationStatus": "cross_checked_with_conflicts",
+      "rawInci": "Aqua, Diethylamino Hydroxybenzoyl Hexyl Benzoate (and) Butylene Glycol (and) Ethylhexyl Triazone (and) C12-15 Alkyl Benzoate (and) Dibutyl Adipate (and) Propylene Glycol Dicaprylate/Dicaprate (and) Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine (and) Lecithin (and) Polyglyceryl-3 Polyricinoleate (and) Phenoxyethanol (and) Ethylhexylglycerin (and) Trisodium Ethylenediamine Disuccinate, Dimethicone, Glycerin, Methylpropanediol, Titanium Dioxide (and) Silica (and) Dimethicone, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol (and) Aqua (and) Decyl Glucoside (and) Propylene Glycol (and) Xanthan Gum, Terephthalylidene Dicamphor Sulfonic Acid, Citrullus Lanatus (Watermelon) Fruit Extract, Sodium Hyaluronate, Aloe Barbadensis (Aloe Vera) Leaf Juice, Oxothiazolidine (and) Butylene Glycol (and) Aqua (and) Sodium Benzoate, Tocopheryl Acetate, Dibutyl Adipate, C12-15 Alkyl Benzoate, Caprylic/Capric Triglyceride, Hydrogenated Polyisobutene, Sodium Lactate, Menthyl Lactate, Butyloctyl Salicylate, Zea Mays (Corn) Starch, Sorbitan Stearate (and) Sucrose Cocoate, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, C14-22 Alcohols (and) C12-20 Alkyl Glucoside, Sodium Hydroxide, Sodium Gluconate, Disodium EDTA, Phenoxyethanol (and) Ethylhexylglycerin"
+    }
+  }
+}
