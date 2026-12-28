@@ -22,6 +22,14 @@ import { cn } from "@/lib/utils";
 /* Evidence meter                                                      */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+ /* Evidence tone map                                                   */
+/ * ------------------------------------------------------------------ */
+/* Structure: EvidenceLevel → { text, bar, soft }
+   Cost: Adding a new evidence level requires updating this map + EVIDENCE_META.
+   Upgrade path: Derive from EVIDENCE_META keys automatically (future) or consolidate
+   into shared tone definition if a 4th tone is ever needed.
+*/
 const EVIDENCE_TONE: Record<EvidenceLevel, { text: string; bar: string; soft: string }> = {
   Strong: { text: "text-[#1f5140]", bar: "bg-[#2d6a55]", soft: "bg-moss-soft" },
   Good: { text: "text-[#315c4f]", bar: "bg-[#4d8874]", soft: "bg-[#e8f0eb]" },
@@ -87,8 +95,13 @@ export function EvidencePill({ level }: { level: EvidenceLevel }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Ingredient flags                                                    */
+/* Ingredient flag tone map                                              */
 /* ------------------------------------------------------------------ */
+/* Structure: FlagTone → className string
+   Cost: Adding a new flag tone requires updating this map + INGREDIENT_FLAG_META.
+   Shares similar badge structure with EVIDENCE_TONE; a future refactor could
+   consolidate into a single ToneDef base type if flag/evidence/claim tones diverge further.
+*/
 
 const FLAG_TONE_CLASS: Record<FlagTone, string> = {
   sun: "bg-[#fbf0d5] text-[#7a4d0c] ring-[#ead3a2]",
@@ -150,8 +163,13 @@ export function FlagChips({
 }
 
 /* ------------------------------------------------------------------ */
-/* Claim status                                                        */
+/* Claim status tone map                                                 */
 /* ------------------------------------------------------------------ */
+/* Structure: ClaimStatus → { badge, icon, border, bar }
+/   Cost: Adding a new claim status requires updating this map + CLAIM_STATUS_META.
+   Shares "bg-..." color pattern with EVIDENCE_TONE and FLAG_TONE_CLASS; a future
+   consolidation could extract a shared color palette or base tone definition.
+*/
 
 const CLAIM_TONE: Record<
   ClaimStatus,

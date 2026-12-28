@@ -1,3 +1,7 @@
+// ⚠ INGREDIENT_FLAGS and INGREDIENT_FLAG_META below must stay in sync:
+// any new flag added to INGREDIENT_FLAGS must also be added to INGREDIENT_FLAG_META
+// (with a matching label and tone), and vice‑versa. A future refactor could auto-
+// derive INGREDIENT_FLAG_META from INGREDIENT_FLAGS at build time.
 export const INGREDIENT_FLAGS = [
   // UV filters
   "uv_filter",

@@ -1,0 +1,322 @@
+SKINLENS SUNSCREEN SHELF HERO - SUPER DETAILED RECREATION PROMPT
+
+=== PROJECT SCOPE ===
+Build a single-screen 3D sunscreen shelf hero for skinsearch, a skincare and sunscreen ingredient analysis web app focused on Indian sunscreens. Use plain HTML, CSS and vanilla JavaScript in one file, with no framework, no build step and no libraries.
+
+=== CORE VISUAL STYLE ===
+- Dark ultra-minimlist matte-black background: #0B0B0C (--paper)
+- Color palette: ONLY white (#FFFFFF / --accent), very light blue/slate tones, and black
+- Fonts: Helvetica Neue / Helvetica as primary stack, Inter Tight (variable) for small uppercase elements
+- Text sizes: medium to small throughout
+- No opacity fades anywhere - all reveals are mask slides, clips, or scales
+- No CSS keyframes - use Web Animations API only
+
+=== ASSET ARCHITECTURE ===
+
+Spritesheets (all WebP with alpha transparency):
+
+1. COVERS SHEET: 2048 × 2048px
+   - 4×3 grid of all 12 sunscreen tube fronts
+   - Path: ./assets/sunscreens-covers-sheet.webp
+
+2. SPINES SHEET: 2688 × 1152px
+   - All 12 sunscreen side profiles in one row
+   - Path: ./assets/sunscreens-spines-sheet.webp
+
+3. FIX SHEET (optional replacement/high-res): 1520 × 2688px
+   - Path: ./assets/sunscreens-fix-sheet.webp
+
+Crop boxes (sheet pixels, format: x, y, w, h):
+
+SIDE VIEWS ("spines" boxes) - Item ID → Spine sheet box:
+- minimalist-mv: spines [52, 52, 200, 1016]
+- requil-matte: spines [260, 52, 200, 1016]
+- dermaco-hyalu: spines [464, 52, 200, 1016]
+- deconstruct-gel: spines [664, 52, 200, 1016]
+- dotkey-vitc: spines [872, 52, 188, 1016]
+- foxtale-glow: spines [1068, 52, 188, 1016]
+- wishcare-niac: spines [1264, 52, 188, 1016]
+- uvdoux-gel: spines [1456, 52, 192, 1016]
+- drsheths-ceramide: spines [1656, 52, 184, 1016]
+- aqualogica-glow: spines [1848, 52, 188, 1016]
+- plum-niac: spines [2236, 52, 188, 1016]
+- fixderma-shadow: spines [2432, 52, 196, 1016]
+
+FRONT VIEWS ("covers" boxes) - Item ID → Cover sheet box:
+- minimalist-mv: covers [84, 48, 412, 620]
+- requil-matte: covers [572, 48, 412, 620]
+- dermaco-hyalu: covers [1068, 44, 412, 624]
+- deconstruct-gel: covers [1560, 44, 408, 624]
+- dotkey-vitc: covers [84, 712, 412, 620]
+- foxtale-glow: covers [576, 712, 408, 620]
+- wishcare-niac: covers [1068, 712, 412, 620]
+- uvdoux-gel: covers [1564, 712, 400, 620]
+- drsheths-ceramide: covers [88, 1376, 412, 624]
+- aqualogica-glow: covers [576, 1376, 408, 624]
+- plum-niac: covers [1068, 1376, 412, 624]
+- fixderma-shadow: covers [1560, 1376, 408, 624]
+
+JS DATA STRUCTURES:
+
+SHEET lookup:
+```
+SHEET = {
+  'covers': ['./assets/sunscreens-covers-sheet.webp', 2048, 2048],
+  'spines': ['./assets/sunscreens-spines-sheet.webp', 2688, 1152],
+  'fix': ['./assets/sunscreens-fix-sheet.webp', 1520, 2688]
+}
+```
+
+CROP lookup:
+```
+CROP['spine-minimalist-mv'] = ['spines', 52, 52, 200, 1016]
+CROP['cover-minimalist-mv'] = ['covers', 84, 48, 412, 620]
+// ... etc for all 12 items
+```
+
+=== TUBE RENDERING TECHNIQUE ===
+
+Each tube is constructed from sprite sheet crops using CSS background cropping:
+
+```css
+/* Spine (side view) */
+.tube .spine {
+  width: calc(var(--H) * 0.19);  /* ws */
+  background-image: url(spine-url);
+  background-size: calc(2688/200 * 100%) calc(1152/1016 * 100%)%%;  
+  background-position: calc(52/(2688-200) * 100)% calc(52/(1152-1016) * 100)%%;
+  /* Stretched to fill the face exactly */
+}
+
+/* Front (cover) */
+.tube .cover {
+  width: calc(var(--H) * 0.66);  /* d */
+  background-image: url(cover-url);
+  background-size: calc(2048/412 * 100%) calc(2048/620 * 100%)%%;  
+  background-position: calc(84/(2048-412) * 100)% calc(48/(2048-620) * 100)%%;
+}
+```
+
+Detail artwork SVG:
+- SVG <image> with viewBox="0 0 474 718"
+- Inside <g clip-path> with rect 474 × 718
+- href set to sheet URL with transformations:
+  - x = −x·474/w
+  - y = −y·718/h  
+  - width = W·474/w
+  - height = H·718/h
+- preserveAspectRatio="none"
+
+Preloading: Every sheet URL preloaded as Image() on start
+
+=== THE 12 INDIAN SUNSCREENS (shelf order) ===
+
+| Index | ID              | Name                              | Brand      | Finish    | Third line              | Tab key | Meta line                     | Description                                                                                                                                 |
+|-------|-----------------|-----------------------------------|------------|-----------|-------------------------|---------|-------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| 0     | minimalist-mv   | Multi-Vitamin SPF 50             | MINIMALIST | NATURAL SATIN | SPF 50 · PA++++ · 50G   | dewy    | Natural Satin / 4 Filters / 50G | Lightweight daily lotion built around Uvinul T 150, avobenzone, octocrylene, and titanium dioxide, supported by niacinamide and panthenol.       |
+| 1     | requil-matte    | Ultra Matte Dry Touch            | RE'EQUIL   | DRY MATTE | SPF 50 · PA++++ · 50G   | matte   | Matte / Silicone Gel / 50G    | Silicone-based dry-touch gel designed for oily and combination skin with minimal white cast and high humidity resistance.                        |
+| 2     | dermaco-hyalu   | 1% Hyaluronic Aqua Gel           | THE DERMA CO | AQUA DEWY | SPF 50 · PA++++ · 50G   | gel     | Gel / Hyaluronic Acid / 50G   | Water-light aqua gel sunscreen paired with 1% hyaluronic acid and vitamin E for quick absorption without heaviness.                             |
+| 3     | deconstruct-gel | Gel Sunscreen SPF 50             | DECONSTRUCT | NON-STICKY | SPF 50 · PA++++ · 50G   | gel     | Gel / New-Gen & Hybrid / 50G  | Everyday lightweight gel formula engineered for oily and combination skin with zero-residue finish.                                             |
+| 4     | dotkey-vitc     | Vitamin C + E Super Bright       | DOT & KEY  | SHEER GLOW | SPF 50 · PA++++ · 50G   | dewy    | Sheer / Vitamin C + E / 50G   | Fluid brightening sunscreen pairing UV filters with triple vitamin C and vitamin E for daily antioxidant support.                               |
+| 5     | foxtale-glow    | Glow Sunscreen SPF 50            | FOXTALE    | DEWY      | SPF 50 · PA++++ · 50G   | dewy    | Dewy / Niacinamide / 50G      | Hydrating daily lotion enriched with vitamin C and niacinamide for a smooth, radiant skin finish.                                               |
+| 6     | wishcare-niac   | Niacinamide Oil Balance          | WISHCARE   | MATTE FLUID | SPF 50 · PA++++ · 50G   | matte   | Matte / Niacinamide / 50G     | Lightweight oil-balance fluid formulated for oily and acne-prone skin to control shine across humid days.                                       |
+| 7     | uvdoux-gel      | Silicone Sunscreen Gel           | UV DOUX    | SILICONE MATTE | SPF 50 · PA++++ · 50G   | matte   | Silicone Gel / Pharmacy / 50G | Dermatologist-prescribed matte silicone gel sunscreen from Brinton Pharmaceuticals with water-resistant protection.                              |
+| 8     | drsheths-ceramide | Ceramide & Vitamin C            | DR. SHETH'S | NON-STICKY | SPF 50 · PA++++ · 50G   | sensitive | Barrier Care / Ceramide / 50G | Hydrating cream-lotion combining ceramides and vitamin C to support the skin barrier during sun exposure.                                         |
+| 9     | aqualogica-glow | Glow+ Dewy Sunscreen             | AQUALOGICA | DEWY      | SPF 50 · PA++++ · 50G   | dewy    | Dewy / Papaya & Vit C / 50G   | Hydration-first dewy sunscreen infused with hyaluronic acid, papaya extract, and vitamin C for a fresh finish.                                  |
+| 10    | plum-niac       | Niacinamide & Rice Water         | PLUM       | MATTE     | SPF 50 · PA++++ · 50G   | matte   | Matte / Niacinamide / 50G     | Hybrid daily sunscreen formulated with niacinamide and rice water to balance oil and minimize cast.                                              |
+| 11    | fixderma-shadow | Shadow SPF 50+ Gel               | FIXDERMA   | NON-GREASY | SPF 50+ · PA+++ · 75G   | sensitive | Gel / Derm Favorite / 75G     | Classic oil-free pharmacy gel sunscreen widely recommended for oily and acne-prone skin in Indian summers.                                       |
+
+=== PALETTE TOKENS ===
+
+--paper: #0B0B0C        Page background (matte black)
+--sheet: #121214        Detail sheet background
+--ink: #F4F4F5          Primary text, borders, cursor ring
+--muted: #8E8E93        Detail meta line and subtle credits
+--accent: #FFFFFF       Logo, active tab indicator block, play ring border, INSPECT cursor fill, detail button
+--accent-ink: #0B0B0C   Text inside active tab block and filled INSPECT cursor
+--rule: rgba(244,244,245,.28)  1px borders of every boxed label
+--ease: cubic-bezier(.2,.8,.2,1)  Every CSS transition and text slide
+
+=== TYPOGRAPHY ===
+
+Font family stacks:
+
+DISPLAY/TITLE: "Helvetica Neue", Helvetica, Arial, sans-serif
+
+CAPTION/BODY: System stack with Helvetica Neue / Helvetica, 400 regular, 500 medium
+
+Inter Tight (variable): 500 and 600 weight for small uppercase labels, tabs, buttons, captions
+
+.lbl: Inter Tight 600, 10.5px, line height 1, letter-spacing .09em, uppercase
+
+.box: inline-flex, 21px tall, 0 8px padding, 1px --rule border. Looks like technical formulation tags.
+
+=== LAYOUT - TOP TO BOTTOM (desktop) ===
+
+Everything position: fixed, positioned from centre of viewport using --H, composition identical at any desktop size.
+
+1. TOP BAR (84px tall, 32px side padding)
+   - 3-column grid: 1fr auto 1fr
+   - Left: boxed label link "INDEX / ALL" - aligned start, ink colour, no underline
+   - Centre: logo "skinsearch" (Helvetica Neue 500, 20px, letter-spacing -.03em, lowercase) + "UV FILTER & INCI LAB" (Inter Tight 600, 8.5px, letter-spacing .28em, muted grey) - 4px gap
+   - Right: "FORMULAS 12" as .lbl, aligned to end
+
+2. TABS (centred horizontally, top at 50% − H/2 − 86px)
+   - Five .lbl buttons in row: "All", "Matte", "Dewy", "Gel", "Sensitive"
+   - Each: 23px tall, 0 11px padding, 1px shared border (margin-left: −1px)
+   - Indicator: crisp white block (--accent), absolutely positioned behind buttons
+   - Full 23px tall; width and transform: translateX() match active tab's offsetWidth and offsetLeft
+   - Transition: .6s var(--ease)
+   - Active tab: text turns matte black (--accent-ink) via .45s colour transition
+   - "ALL" is never highlighted
+
+3. THE SHELF (3D stage)
+   - Section: full width; top at 50% − H/2 − 40px; height H + 80px
+   - Perspective: 2200px, perspective-origin: 50% 50%, touch-action: pan-y
+   - Stage: .stage at left 50%; top 50%, transform-style: preserve-3d
+   - Each .tube: zero-size box at stage origin, transform-style: preserve-3d, will-change: transform
+
+   Dimensions from resolved --H:
+   - H: resolved --H in px (height of every tube)
+   - ws: H × 0.19 (side-view width)
+   - d: H × 0.66 (front width = box depth)
+   - gap: H × 0.03 (gap between tubes)
+
+   3D Geometry per tube:
+   - Contains: .sp (side profile), .sp2 (hidden measuring cover face), .cv (for getBoundingClientRect), and 10 horizontal bands .face.fb
+   - Bands follow tube's measured half-thickness curve: [.02, .05, .08, .14, .20, .26, .31, .35, .38, .40, .42, .44, .45, .46, .47, .48, .48, .49, .49, .48, .47] (10-band math with xm, ym, L, α, --lit)
+   - Shading: filter: brightness(calc((1 − var(--shade)) × var(--lit, 1)))
+   - Per frame: front bands --shade = (1 − o) × .5, near side .sp o × .2, far side .sp2 .12 + o × .1
+   - Base band: drop-shadow(0 26px 24px rgba(0,0,0,.65))
+
+   Endless shelf (36 elements - 12 items × 3 copies):
+   - Wrap relative index r into −18 … +18
+   - x = F(r) = r·(ws + gap) + (d − ws + 1.6·gap)·B(r)
+   - o = smoothstep(max(0, 1 − |r|))
+   - rotateY: −64°·o + tiltY·o
+   - rotateX: tiltX·o
+   - rotateZ: −4.5°·o
+   - translateZ: o · 0.2 H
+   - translateY: −o · 0.025 H − lift · 0.045 H
+
+   Hover effects (non-active tubes):
+   - Lift by 4.5% of H at 1 − e^(−12·dt)
+
+   Cursor tilt on active front:
+   - tiltY up to ±9°, tiltX up to ±6°
+
+4. INSPECT RING
+   - Fixed 42px circle, 1px white border, white icon, rgba(11,11,12,.75) fill
+   - Small magnifying/play triangle nudged 2px right
+   - Position: left = W/2 − 0.5 d − 6px, top = shelf centre + 0.36 H
+   - Scale: smoothstep(max(0, 1 − |T − s|·3))
+   - Clicking opens detail view
+
+5. CAPTION
+   - Centre stack, top at 50% + H/2 + 30px, 9px gap, pointer-events none
+   - Masked lines: each line overflow: hidden mask, width: min(92vw, 760px), centred text
+   - Name: Helvetica Neue 400, 31px, line height 1.12, letter-spacing −.02em (e.g. "Minimalist Multi-Vitamin")
+   - Subtitle: .lbl in muted silver/white at weight 500: Brand + Finish (e.g. "MINIMALIST / NATURAL SATIN")
+   - Third line: Inter Tight 500, 11px, letter-spacing .08em, the item's y field (e.g. "SPF 50 · PA++++ · 50G")
+   - Swap animation: 650ms, cubic-bezier(.2,.8,.2,1), fill: both, directional mask slide (dir × 105% → 0)
+
+6. ARROWS & FOOTER
+   - Arrows: two 44px buttons at top: 50% + H/2 + 40px, 20px from left/right edges, minimal 1.2px stroke SVG arrows
+   - Footer: fixed 32px from sides, 26px from bottom
+   - Left: "© SKINSEARCH LAB"
+   - Right: "INCI DB / METHODOLOGY"
+
+7. CUSTOM CURSOR
+   - Element: 58 × 58px, fixed, z-index 100, fine pointers only (@media (pointer:fine))
+   - States:
+     - default: scale 1, white border ring, 6px white dot
+     - .spine: scale .72 over non-active tubes
+     - .btn: scale .55, dot scale 0 over buttons/links
+     - .open: scale 1.75, solid white fill, black text "INSPECT / INCI"
+
+=== BEHAVIOUR ===
+
+Global:
+- body: overflow hidden, user-select: none, antialiased smoothing
+- On fine pointers: native cursor hidden on html, body, buttons and links
+
+Animation: ONE requestAnimationFrame loop + Web Animations API, NO CSS keyframes
+
+Tube opening (detail view):
+- Click front / inspect ring / press Enter
+- Sheet grows from tilt to straight, fills screen
+- Tube artwork bleeds in like ink/serum blots spreading on paper
+- Each text line rises out of its own mask
+- Sequence: 1050ms clip-path + rotate from −4.5° to 0°
+
+Detail sheet structure:
+- Fixed full-screen .detail dialog (z-index 60, --sheet #121214 background)
+- Visibility hidden until opened
+- Grid: two equal columns, 4vw gap, padding 110px 6vw 56px 7vw
+- Close button: .lbl "CLOSE / ESC" at top left (32px, 31px)
+- Left column (lines wrapped in overflow mask):
+  - Subtitle .lbl: "BRAND / FINISH"
+  - Name: Helvetica Neue 400, clamp(44px, 5.4vw, 84px), line height 1, letter-spacing −.03em
+  - Meta .lbl in muted grey ("NATURAL SATIN / 4 FILTERS / 50G")
+  - Description: Helvetica Neue 400, 17px, line height 1.5, max-width 42ch
+  - Muted note: "Verified against official INCI label · skinsearch DB"
+  - 44px boxed button: white border and text "VIEW FULL INCI BREAKDOWN →"
+- Right column: SVG artwork (viewBox="0 0 474 718") with 7-blob feTurbulence + feDisplacementMap ink mask reveal starting at 520ms after open
+
+Open/close sequence:
+- openDetail: 1050ms clip-path + rotate from −4.5° to 0°
+- closeDetail: 850ms
+- Masked line slide delays: 620ms + index × 75ms
+
+Responsive (≤ 767px):
+- --H: min(60vw, 40svh)
+- Reduced motion: instant snaps
+
+Accessibility:
+- <nav aria-label="Finish filters">
+- <section aria-label="Sunscreen shelf">
+- role="dialog" aria-modal="true" aria-label="Sunscreen detail"
+
+=== KEYFRAMES & TRANSITIONS (NO CSS KEYFRAMES - USE WA API) ===
+
+All transitions use --ease: cubic-bezier(.2,.8,.2,1)
+
+Mask slide direction: dir × 105% → 0 (directional)
+
+Tab indicator: transform: translateX() matching active tab offsetWidth/offsetLeft, .6s var(--ease)
+
+Tube hover lift: 1 − e^(−12·dt) for 4.5% lift
+
+Cursor shrink/grow: smoothstep(max(0, 1 − |T − s|·3))
+
+Open detail clip-path/rotate: 1050ms
+
+Close detail: 850ms
+
+Line slide delays: 620ms + index × 75ms
+
+=== PAGE OPEN STATE ===
+
+On load, Minimalist Multi-Vitamin SPF 50 (index 0) is turned out at the centre on a matte-black canvas: tilted −4.5°, lifted and casting a soft shadow, with the other eleven sunscreens repeating endlessly on both sides.
+
+=== ACCEPTANCE CHECKLIST ===
+
+☑ On load, Minimalist Multi-Vitamin SPF 50 is turned out at centre on matte-black canvas: tilted −4.5°, lifted, soft shadow, other 11 sunscreens repeating endlessly both sides
+
+☑ Clicking a tube glides the shelf, rotates tubes smoothly, rolls caption through each sunscreen name
+
+☑ Crisp white tab block slides to new finish/skin-type filter
+
+☑ Cursor ring shrinks over shelf and becomes solid white "INSPECT / INCI" disc over active front, which leans towards pointer
+
+☑ Clicking front grows tilted matte-black sheet out to full screen, revealing description line by line and tube via ragged ink blots
+
+☑ Zero opacity fades anywhere - all reveals are mask slides, clips, or scales
+
+☑ No framework, no build step, no libraries - plain HTML/CSS/vanilla JS in one file
+
+☑ All 12 sunscreens from the specification with correct data fields
+
+=== FINAL NOTES ===
+
+This prompt contains ALL specifications needed to rebuild the skinLens Sunscreen Shelf Hero page exactly. Follow every detail including the asset paths, crop coordinates, color tokens, font stacks, geometry calculations, animation timings, and responsive behaviors. The page must be a single HTML file with embedded CSS and JavaScript, no external dependencies.

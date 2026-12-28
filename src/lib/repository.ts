@@ -241,10 +241,17 @@ export function getIngredientGroup(ingredient: Ingredient): IngredientGroupKey {
 
 function buildFilterData(filters: FilterInfo[]): FilterProfile {
   if (filters.length === 0) return emptyFilterProfile();
-  const mineral = filters.filter((filter) => filter.flags.includes("uv_mineral")).length;
-  const chemical = filters.filter((filter) => filter.flags.includes("uv_chemical")).length;
-  const newGen = filters.filter((filter) => filter.flags.includes("uv_new_gen")).length;
-  const oldGen = filters.filter((filter) => filter.flags.includes("uv_old_gen")).length;
+  // Single pass: count all flag types in one loop instead of 4 separate .filter() calls
+  let mineral = 0;
+  let chemical = 0;
+  let newGen = 0;
+  let oldGen = 0;
+  for (const filter of filters) {
+    if (filter.flags.includes("uv_mineral")) mineral += 1;
+    if (filter.flags.includes("uv_chemical")) chemical += 1;
+    if (filter.flags.includes("uv_new_gen")) newGen += 1;
+    if (filter.flags.includes("uv_old_gen")) oldGen += 1;
+  }
   const kind: FilterProfile["kind"] =
     mineral > 0 && chemical > 0 ? "hybrid" : mineral > 0 ? "mineral" : "chemical";
   return {
@@ -264,80 +271,137 @@ function buildFilterData(filters: FilterInfo[]): FilterProfile {
 /* Catalog loading (cached per request)                                */
 /* ------------------------------------------------------------------ */
 
+const PAGE_SIZE = 1000;
+
+async function fetchAllRows<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>,
+  tableName: string,
+): Promise<T[]> {
+  const rows: T[] = [];
+  let from = 0;
+  while (true) {
+    const to = from + PAGE_SIZE - 1;
+    const { data, error } = await fetchPage(from, to);
+    if (error) throw new Error(`Supabase ${tableName} error: ${error.message}`);
+    const page = (data ?? []) as T[];
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) break;
+    from += PAGE_SIZE;
+  }
+  return rows;
+}
+
 const loadCatalog = cache(async (): Promise<CatalogData> => {
   const supabase = createPublicSupabaseClient();
 
   const [
-    brandsRes,
-    categoriesRes,
-    productsRes,
-    ingredientsRes,
-    piRes,
-    claimsRes,
-    sourcesRes,
-    referencesRes,
+    brandRows,
+    categoryRows,
+    rawProductRows,
+    ingredientRows,
+    productIngredientRows,
+    rawClaimRows,
+    rawSourceRows,
+    referenceRows,
   ] = await Promise.all([
-    supabase.from("brands").select("id, slug, name").order("id", { ascending: true }),
-    supabase.from("categories").select("id, slug").order("id", { ascending: true }),
-    supabase.from("products").select("*").order("sort_order", { ascending: true }).order("id", { ascending: true }),
-    supabase.from("ingredients").select("*").order("inci_name", { ascending: true }).order("id", { ascending: true }),
-    supabase
-      .from("product_ingredients")
-      .select("product_id, ingredient_id, position, sub_position, raw_name")
-      .order("product_id", { ascending: true })
-      .order("position", { ascending: true })
-      .order("sub_position", { ascending: true }),
-    supabase
-      .from("claims")
-      .select("id, product_id, sort_order, claim_text, status, headline, detail, source_url")
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true }),
-    supabase
-      .from("sources")
-      .select("id, product_id, title, publisher, url, source_type, accessed_on, notes")
-      .order("id", { ascending: true }),
-    supabase.from("references").select("*").order("sort_order", { ascending: true }).order("id", { ascending: true }),
+    fetchAllRows<{ id: number; slug: string; name: string }>(
+      (from, to) => supabase.from("brands").select("id, slug, name").order("id", { ascending: true }).range(from, to),
+      "brands",
+    ),
+    fetchAllRows<{ id: number; slug: string }>(
+      (from, to) => supabase.from("categories").select("id, slug").order("id", { ascending: true }).range(from, to),
+      "categories",
+    ),
+    fetchAllRows<ProductRow>(
+      (from, to) =>
+        supabase
+          .from("products")
+          .select("*")
+          .order("sort_order", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      "products",
+    ),
+    fetchAllRows<IngredientRow>(
+      (from, to) =>
+        supabase
+          .from("ingredients")
+          .select("*")
+          .order("inci_name", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      "ingredients",
+    ),
+    fetchAllRows<ProductIngredientRow>(
+      (from, to) =>
+        supabase
+          .from("product_ingredients")
+          .select("product_id, ingredient_id, position, sub_position, raw_name")
+          .order("product_id", { ascending: true })
+          .order("position", { ascending: true })
+          .order("sub_position", { ascending: true })
+          .range(from, to),
+      "product_ingredients",
+    ),
+    fetchAllRows<Omit<ClaimRow, "product_slug">>(
+      (from, to) =>
+        supabase
+          .from("claims")
+          .select("id, product_id, sort_order, claim_text, status, headline, detail, source_url")
+          .order("sort_order", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      "claims",
+    ),
+    fetchAllRows<Omit<SourceRow, "product_slug">>(
+      (from, to) =>
+        supabase
+          .from("sources")
+          .select("id, product_id, title, publisher, url, source_type, accessed_on, notes")
+          .order("id", { ascending: true })
+          .range(from, to),
+      "sources",
+    ),
+    fetchAllRows<ReferenceRow>(
+      (from, to) =>
+        supabase
+          .from("references")
+          .select("*")
+          .order("sort_order", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, to),
+      "references",
+    ),
   ]);
 
-  if (productsRes.error) throw new Error(`Supabase products error: ${productsRes.error.message}`);
-  if (ingredientsRes.error) throw new Error(`Supabase ingredients error: ${ingredientsRes.error.message}`);
-  if (piRes.error) throw new Error(`Supabase product_ingredients error: ${piRes.error.message}`);
-  if (claimsRes.error) throw new Error(`Supabase claims error: ${claimsRes.error.message}`);
-  if (sourcesRes.error) throw new Error(`Supabase sources error: ${sourcesRes.error.message}`);
-  if (referencesRes.error) throw new Error(`Supabase references error: ${referencesRes.error.message}`);
-
   const brandById = new Map<number, { slug: string; name: string }>();
-  for (const b of brandsRes.data ?? []) brandById.set(b.id as number, { slug: b.slug as string, name: b.name as string });
+  for (const b of brandRows) brandById.set(b.id, { slug: b.slug, name: b.name });
 
   const categoryById = new Map<number, string>();
-  for (const c of categoriesRes.data ?? []) categoryById.set(c.id as number, c.slug as string);
+  for (const c of categoryRows) categoryById.set(c.id, c.slug);
 
   const productSlugById = new Map<number, string>();
-  const productRows: ProductRow[] = (productsRes.data ?? []).map((p) => {
-    const brand = brandById.get(p.brand_id as number) ?? { slug: "", name: "" };
-    productSlugById.set(p.id as number, p.slug as string);
+  const productRows: ProductRow[] = rawProductRows.map((p) => {
+    const raw = p as ProductRow & { brand_id?: number; category_id?: number };
+    const brand = brandById.get(raw.brand_id as number) ?? { slug: "", name: "" };
+    productSlugById.set(raw.id, raw.slug);
     return {
-      ...(p as ProductRow),
+      ...raw,
       brand_slug: brand.slug,
       brand_name: brand.name,
-      category_slug: categoryById.get(p.category_id as number) ?? "",
+      category_slug: categoryById.get(raw.category_id as number) ?? "",
     };
   });
 
-  const ingredientRows = (ingredientsRes.data ?? []) as IngredientRow[];
-  const productIngredientRows = (piRes.data ?? []) as ProductIngredientRow[];
-
-  const claimRows: ClaimRow[] = (claimsRes.data ?? []).map((c) => ({
-    ...(c as Omit<ClaimRow, "product_slug">),
-    product_slug: productSlugById.get(c.product_id as number) ?? "",
+  const claimRows: ClaimRow[] = rawClaimRows.map((c) => ({
+    ...c,
+    product_slug: productSlugById.get(c.product_id) ?? "",
   }));
 
-  const sourceRows: SourceRow[] = (sourcesRes.data ?? []).map((s) => ({
-    ...(s as Omit<SourceRow, "product_slug">),
-    product_slug: s.product_id != null ? (productSlugById.get(s.product_id as number) ?? null) : null,
+  const sourceRows: SourceRow[] = rawSourceRows.map((s) => ({
+    ...s,
+    product_slug: s.product_id != null ? (productSlugById.get(s.product_id) ?? null) : null,
   }));
-
-  const referenceRows = (referencesRes.data ?? []) as ReferenceRow[];
 
   const ingredientsById = new Map<number, Ingredient>();
   const baseIngredients: Ingredient[] = ingredientRows.map((row) => {
@@ -495,6 +559,9 @@ const loadCatalog = cache(async (): Promise<CatalogData> => {
   const visibleProductIds = new Set(products.map((product) => product.id));
 
   // Count in how many distinct sunscreens each ingredient appears.
+  // O(n) single pass: for each product, track seen ingredient IDs, then increment global count.
+  // ponytail: global lock — this is a per-request cache; for production-scale throughput,
+  // consider per-account locks or a DB-aggregated count (GROUP BY ingredient_id HAVING count > 0).
   const usedInCount = new Map<number, number>();
   for (const product of products) {
     const seen = new Set<number>();

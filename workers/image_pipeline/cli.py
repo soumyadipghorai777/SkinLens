@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from .catalog import LocalCatalog, SupabaseCatalog, find_local_image
+from .source_urls import check_source_url
 from .config import Settings, load_settings
 from .pipeline import Pipeline
 from .util import configure_logging, truncate
@@ -27,6 +28,18 @@ from .util import configure_logging, truncate
 
 def _pipeline(settings: Settings) -> Pipeline:
     return Pipeline(settings)
+
+
+def cmd_validate_sources(settings: Settings, _args: argparse.Namespace) -> int:
+    pipeline = _pipeline(settings)
+    bad = 0
+    for product in pipeline.catalog.products():
+        result = check_source_url(product.source_url)
+        if not result.ok:
+            bad += 1
+            print(f"[BAD ] {product.slug}: {result.reason} -> {product.source_url or '(blank)'}")
+    print(f"\n{len(pipeline.catalog.products())} products, {bad} with non-product source URLs.")
+    return 0 if bad == 0 else 1
 
 
 def cmd_status(settings: Settings, _args: argparse.Namespace) -> int:
@@ -205,6 +218,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--verbose", "-v", action="store_true", help="debug logging")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    validate = sub.add_parser("validate-sources", help="flag blank/homepage/collection source URLs")
+    validate.set_defaults(func=cmd_validate_sources)
 
     status = sub.add_parser("status", help="show products, image columns, queue depth")
     status.set_defaults(func=cmd_status)

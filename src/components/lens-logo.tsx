@@ -2,27 +2,31 @@ import { cn } from "@/lib/utils";
 
 export function LensMark({
   className,
-  variant = "dark",
 }: {
   className?: string;
   variant?: "dark" | "light";
 }) {
-  const disc = variant === "light" ? "#fffdf8" : "#16251f";
-  const line = variant === "light" ? "#16251f" : "#f4d57f";
   return (
-    <svg
-      viewBox="0 0 40 40"
-      role="img"
-      aria-label="SkinLens"
-      className={cn("h-9 w-9 shrink-0", className)}
+    <span
+      className={cn(
+        "relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-[#0A0A0A] bg-[#EBF5FF] transition-transform group-hover:rotate-12",
+        className,
+      )}
     >
-      <circle cx="20" cy="20" r="20" fill={disc} />
-      <circle cx="20" cy="20" r="13.5" fill="none" stroke={line} strokeWidth="1.4" opacity="0.9" />
-      <circle cx="20" cy="17.5" r="5.2" fill="#e56a3d" />
-      <path d="M10.5 23.2H29.5" stroke={line} strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M11.8 26.2H22" stroke={line} strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
-      <path d="M27.7 9.3L30.7 12.3" stroke={line} strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
-    </svg>
+      <svg
+        className="h-4 w-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#0A0A0A"
+        strokeWidth="2"
+        role="img"
+        aria-label="SkinLens"
+      >
+        <circle cx="11" cy="11" r="6" />
+        <line x1="16" y1="16" x2="21" y2="21" />
+        <circle cx="11" cy="11" r="2" fill="#0284C7" stroke="none" />
+      </svg>
+    </span>
   );
 }
 
@@ -40,8 +44,7 @@ export function LensLogo({
       <LensMark variant={variant} />
       <span
         className={cn(
-          "font-display text-[1.6rem] font-semibold leading-none tracking-[-0.04em]",
-          variant === "light" ? "text-paper" : "text-ink",
+          "text-xl font-bold tracking-tight text-[#0A0A0A]",
           wordmarkClassName,
         )}
       >

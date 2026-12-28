@@ -12,6 +12,8 @@ from urllib.parse import quote_plus, urlparse
 
 from .config import Settings
 from .models import ImageCandidate, ProductRecord
+from .serpapi import serpapi_search_product_page
+from .source_urls import check_source_url, is_product_url
 from .util import bump_shopify_width, get_logger, host_of, normalize_url, token_set
 
 META_IMAGE_KEYS = (
@@ -370,6 +372,14 @@ def discover_candidates(
     page_url = source_url or product.source_url
     if not page_url:
         raise DiscoveryError(f"{product.slug}: no ingredient_source_url recorded")
+
+    # Reject homepages/collection pages before scraping so we never grab a banner.
+    if not is_product_url(page_url):
+        fallback = serpapi_search_product_page(product.brand_name, product.name)
+        if fallback:
+            page_url = fallback
+        else:
+            raise DiscoveryError(f"{product.slug}: source URL is not a product page ({check_source_url(page_url).reason})")
 
     candidates: list[ImageCandidate] = []
     final_url = page_url

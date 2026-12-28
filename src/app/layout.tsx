@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { CompareProvider } from "@/components/compare-context";
 
 export const metadata: Metadata = {
   title: {
-    default: "SkinLens — Sunscreen labels in plain English",
-    template: "%s · SkinLens",
+    default: "skinlens — Sunscreen, decoded.",
+    template: "%s · skinlens",
   },
   description:
     "Read the full ingredient list of bestselling Indian sunscreens, understand what each ingredient does, and compare brand claims with what the formula actually supports.",
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     "skincare transparency",
   ],
   openGraph: {
-    title: "SkinLens — Sunscreen labels in plain English",
+    title: "skinlens — Sunscreen, decoded.",
     description:
       "Bestselling Indian sunscreens, every ingredient explained, and marketing claims checked against the formula.",
     type: "website",
@@ -30,18 +31,20 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className="h-full antialiased">
-      <body className="flex min-h-full flex-col bg-cream text-ink">
+      <body className="flex min-h-full flex-col bg-white text-[#0A0A0A]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-paper"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-[#0A0A0A] focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-white"
         >
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        <CompareProvider>
+          <SiteHeader />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+        </CompareProvider>
       </body>
     </html>
   );

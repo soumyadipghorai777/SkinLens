@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import mimetypes
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -23,8 +24,21 @@ from .validate import brand_tokens, cross_brand_conflict, inspect_image, match_s
 # Origin labels the Provenance table accepts.
 _DISCOVERED_VIA = {"og:image", "json-ld", "image_src", "img", "manual", "local-file"}
 
-MAX_CANDIDATES_PER_PRODUCT = 8
+MAX_CANDIDATES_PER_PRODUCT = 20
 MAX_QUEUE_ATTEMPTS = 3
+
+_JUNK_URL_RE = re.compile(
+    r"(\.svg(?:\?|$)|/logo|logo[-_]|footer|social-share|facebook|instagram|youtube|og_medicines)",
+    re.I,
+)
+
+
+def _fix_candidate_url(url: str) -> str:
+    # Fix Shopify {width} placeholders that 404
+    url = url.replace("{width}", "1000").replace("%7Bwidth%7D", "1000")
+    # Upscale small Shopify thumbnails (e.g. _200x.png -> _1000x.png)
+    url = re.sub(r"_(\d{2,3})x(\.(?:jpg|jpeg|png|webp))", r"_1000x\2", url, flags=re.I)
+    return url
 
 
 def make_catalog(settings: Settings) -> LocalCatalog | SupabaseCatalog:
@@ -132,11 +146,19 @@ class Pipeline:
                     continue
                 content_type = mimetypes.guess_type(candidate.url)[0]
             else:
-                try:
-                    data, content_type = fetch_binary(candidate.url, self.settings, referer=page_url)
-                except Exception as error:
-                    attempts.append({"url": candidate.url, "reason": f"download failed ({error})"})
+                if _JUNK_URL_RE.search(candidate.url):
                     continue
+                fixed_url = _fix_candidate_url(candidate.url)
+                try:
+                    data, content_type = fetch_binary(fixed_url, self.settings, referer=page_url)
+                except Exception as error:
+                    attempts.append({"url": fixed_url, "reason": f"download failed ({error})"})
+                    continue
+                candidate = ImageCandidate(url=fixed_url, origin=candidate.origin, alt=candidate.alt)
+
+            # Work around 1mg.com returning malformed Content-Type: image/&
+            if content_type and content_type.strip().lower() == "image/&":
+                content_type = None
 
             ok, reason, width, height, _fmt = inspect_image(
                 data, content_type, self.settings, enforce_min_size=not candidate.url.startswith("file://")

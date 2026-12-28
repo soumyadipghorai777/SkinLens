@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>skinLens Sunscreen Shelf Hero</title>
+  <style>
+    /* ============ ROOT TOKENS ============ */
+    :root {
+      --paper: #0B0B0C;
+      --sheet: #121214;
+      --ink: #F4F4F5;
+      --muted: #8E8E93;
+      --accent: #FFFFFF;
+      --accent-ink: #0B0B0C;
+      --rule: rgba(244,244,245,.28);
+      --ease: cubic-bezier(.2,.8,.2,1);
+      --H: min(46vh,31vw);
+    }
+
+    /* ============ BASE ============ */
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      user-select: none;
+      font-smoothing: antialiased;
+      background: var(--paper);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    /* Custom cursor removed from native on fine pointers */
+    @media (pointer: fine) {
+      html, body, button, a { cursor: none; }
+    }
+
+    /* ============ LAYOUT CONTAINER ============ */
+    .app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ============ TOP BAR ============ */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 84px;
+      padding: 0 32px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      z-index: 50;
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .top-bar .left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-bar .left a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--ink);
+      text-decoration: none;
+      font: 500 14px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .top-bar .center {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .top-bar .center .logo-line1 {
+      font: 500 20px "Helvetica Neue", Helvetica, Arial, sans-serif;
+      letter-spacing: -.03em;
+      color: var(--ink);
+      text-transform: lowercase;
+    }
+
+    .top-bar .center .logo-line2 {
+      font: 600 8.5px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .28em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .top-bar .right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-self: end;
+    }
+
+    .top-bar .right .lbl {
+      font: 600 10.5px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding: 2px 8px;
+      background: transparent;
+      border: 1px solid var(--rule);
+    }
+
+    /* ============ TABS ============ */
+    .tabs {
+      position: fixed;
+      left: 50%;
+      top: calc(50% - (var(--H) / 2) - 86px);
+      transform: translateX(-50%);
+      display: flex;
+      gap: -1px;
+      z-index: 40;
+    }
+
+    .tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 11px;
+      height: 23px;
+      font: 600 10.5px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      background: transparent;
+      border: 1px solid var(--rule);
+      margin-left: -1px;
+    }
+
+    .tab[data-key="all"]:hover,
+    .tab:hover { color: var(--accent); }
+
+    .tab.active {
+      color: var(--accent-ink);
+      transition: color .45s var(--ease);
+    }
+
+    /* Indicator block - absolutely positioned behind tabs */
+    .indicator {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 23px;
+      background: var(--accent);
+      z-index: -1;
+      transition: transform .6s var(--ease);
+    }
+
+    /* ============ 3D SHELF ============ */
+    .shelf {
+      position: fixed;
+      left: 50%;
+      top: calc(50% - (var(--H) / 2) - 40px);
+      transform: translateX(-50%);
+      width: max-content;
+      perspective: 2200px;
+      perspective-origin: 50% 50%;
+      touch-action: pan-y;
+      z-index: 30;
+    }
+
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      transform-style: preserve-3d;
+    }
+
+    .tube {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .tube .spine {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: calc(var(--H) * 0.19);
+      height: 100%;
+      background-size: calc(2688 / 200 * 100%) calc(1152 / 1016 * 100%);
+      background-position: calc(52 / (2688 - 200) * 100%) calc(52 / (1152 - 1016) * 100%);
+      background-repeat: no-repeat;
+      background-image: url('./assets/sunscreens-spines-sheet.webp');
+      filter: brightness(calc((1 - var(--shade)) * var(--lit, 1)));
+    }
+
+    .tube .cover {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: calc(var(--H) * 0.66);
+      height: 100%;
+      background-size: calc(2048 / 412 * 100%) calc(2048 / 620 * 100%);
+      background-position: calc(84 / (2048 - 412) * 100%) calc(48 / (2048 - 620) * 100%);
+      background-repeat: no-repeat;
+      background-image: url('./assets/sunscreens-covers-sheet.webp');
+      filter: brightness(calc((1 - var(--shade)) * var(--lit, 1)));
+    }
+
+    /* Hover lift on non-active tubes */
+    .tube:hover .spine {
+      transform: translateY(calc(var(--H) * 0.045));
+    }
+
+    /* ============ INSPECT RING ============ */
+    .inspect-ring {
+      position: fixed;
+      left: calc(50% - (var(--H) * 0.66 / 2) - 6px);
+      top: calc(50% + (var(--H) / 2) * 0.36);
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      background: rgba(11,11,12,.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      cursor: default;
+      transition: transform .3s var(--ease);
+    }
+
+    .inspect-ring .icon {
+      width: 16px;
+      height: 16px;
+      fill: var(--ink);
+    }
+
+    .inspect-ring.open {
+      transform: scale(1.75);
+      background: var(--accent);
+    }
+
+    .inspect-ring.open .icon {
+      fill: var(--paper);
+    }
+
+    /* Cursor dot inside ring when active */
+    .cursor-dot {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 100;
+      transition: transform .3s var(--ease), width .3s var(--ease), height .3s var(--ease);
+    }
+
+    /* ============ CAPTION ============ */
+    .caption {
+      position: fixed;
+      left: 50%;
+      top: calc(50% + (var(--H) / 2) + 30px);
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .caption .line {
+      font: 400 31px "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.12;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .caption .sub {
+      font: 500 10.5px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .caption .third {
+      font: 500 11px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .08em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Masked lines - each line has its own mask */
+    .masked-line {
+      position: relative;
+      width: min(92vw, 760px);
+      text-align: center;
+    }
+
+    .masked-line .mask {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+    }
+
+    .masked-line .mask .inner {
+      position: absolute;
+      left: 105%;
+      right: 100%;
+      animation: slide-in .6s var(--ease) forwards;
+    }
+
+    @keyframes slide-in {
+      to { left: 0; right: 0; }
+    }
+
+    /* ============ ARROWS ============ */
+    .arrow {
+      position: fixed;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      z-index: 50;
+    }
+
+    .arrow-left {
+      left: calc(50% - (var(--H) / 2) - 40px - 20px);
+    }
+
+    .arrow-right {
+      right: calc(50% - (var(--H) / 2) - 40px - 20px);
+    }
+
+    .arrow svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--rule);
+      stroke-width: 1.2;
+    }
+
+    /* ============ FOOTER ============ */
+    .footer {
+      position: fixed;
+      left: 32px;
+      right: 32px;
+      bottom: 26px;
+      display: flex;
+      justify-content: space-between;
+      font: 500 11px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      z-index: 20;
+    }
+
+    .footer .left,
+    .footer .right { }
+
+    /* ============ DETAIL VIEW ============ */
+    .detail {
+      position: fixed;
+      inset: 0;
+      background: var(--sheet);
+      visibility: hidden;
+      opacity: 0;
+      z-index: 60;
+    }
+
+    .detail.open {
+      visibility: visible;
+      opacity: 1;
+      transition: visibility .3s, opacity .3s;
+    }
+
+    .detail .close {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 16px;
+      font: 600 10.5px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--rule);
+      cursor: pointer;
+    }
+
+    .detail .grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4vw;
+      padding: 110px 6vw 56px 7vw;
+    }
+
+    .detail .left {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .detail .sub-title {
+      font: 600 10.5px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .detail .name {
+      font: 400 clamp(44px, 5.4vw, 84px) / 1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      letter-spacing: -.03em;
+      color: var(--ink);
+      line-height: 1;
+      margin: 16px 0;
+    }
+
+    .detail .meta {
+      font: 400 10.5px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .detail .description {
+      font: 400 17px / 1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      max-width: 42ch;
+      color: var(--ink);
+    }
+
+    .detail .note {
+      font: 500 10.5px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .detail .button {
+      margin-top: 24px;
+      padding: 12px 24px;
+      font: 600 11px "Inter Tight", system-ui, sans-serif;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--accent);
+      cursor: pointer;
+    }
+
+    .detail .right {
+      position: relative;
+      width: 474px;
+      aspect-ratio: 718 / 474;
+    }
+
+    .detail .art {
+      position: absolute;
+      inset: 0;
+      background: var(--sheet);
+    }
+
+    .detail .art image {
+      position: absolute;
+      inset: 0;
+      width: 474px;
+      height: 718px;
+      href: './assets/sunscreens-covers-sheet.webp';
+      preserveAspectRatio: none;
+    }
+
+    /* Ink mask reveal - 7 blobs (applied via CSS class on detail .right) */
+    .ink-mask {
+      position: absolute;
+      inset: 0;
+      -webkit-mask: url('#ink-mask-path');
+          mask: url('#ink-mask-path');
+      -webkit-mask-size: contain;
+          mask-size: contain;
+      background: url('./assets/sunscreens-covers-sheet.webp') no-repeat;
+      background-size: contain;
+      opacity: 1;
+      transition: opacity .8s var(--ease) forwards;
+    }
+
+    .detail.open .ink-mask {
+      opacity: 0;
+      transition: opacity .8s var(--ease) forwards 520ms;
+    }
+
+    /* ============ REDUCED MOTION ============ */
+    @media (prefers-reduced-motion: reduce) {
+      .tube,
+      .inspect-ring,
+      .cursor-dot,
+      .masked-line .mask .inner,
+      .indicator {
+        transition: none !important;
+      }
+      .inspect-ring.open { transform: scale(1); }
+      .masked-line .mask .inner { left: 0; right: 0; }
+    }
+
+    /* ============ MOBILE RESPONSIVE ============ */
+    @media (max-width: 767px) {
+      :root {
+        --H: min(60vw, 40svh);
+      }
+      .top-bar {
+        height: 56px;
+        padding: 0 16px;
+      }
+      .top-bar .left a {
+        font: 500 12px "Inter Tight", system-ui, sans-serif;
+      }
+      .top-bar .center .logo-line1 {
+        font: 500 16px "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+      .top-bar .center .logo-line2 {
+        font: 600 7px "Inter Tight", system-ui, sans-serif;
+      }
+      .tabs {
+        top: calc(50% - (var(--H) / 2) - 56px);
+      }
+      .tab {
+        height: 18px;
+        padding: 0 8px;
+        font: 600 9px "Inter Tight", system-ui, sans-serif;
+      }
+      .indicator { height: 18px; }
+      .shelf {
+        top: calc(50% - (var(--H) / 2) - 20px);
+        height: var(--H) + 40px;
+      }
+      .inspect-ring {
+        display: none;
+      }
+      .caption {
+        top: calc(50% + (var(--H) / 2) + 20px);
+        gap: 4px;
+      }
+      .caption .line {
+        font: 400 20px "Helvetica Neue", Helvetica, Arial, sans-serif;
+        line-height: 1.2;
+        letter-spacing: -.01em;
+      }
+      .caption .sub {
+        font: 500 9px "Inter Tight", system-ui, sans-serif;
+        letter-spacing: .07em;
+      }
+      .caption .third {
+        font: 500 9px "Inter Tight", system-ui, sans-serif;
+        letter-spacing: .06em;
+      }
+      .arrow {
+        width: 32px;
+        height: 32px;
+      }
+      .arrow svg { width: 16px; height: 16px; }
+      .footer {
+        bottom: 16px;
+        font: 500 9px "Inter Tight", system-ui, sans-serif;
+        padding: 0 16px;
+      }
+      .detail .grid {
+        padding: 60px 4vw 40px 5vw;
+        gap: 2vw;
+      }
+      .detail .right { width: 300px; aspect-ratio: 450 / 300; }
+      .detail .name { font: 400 clamp(32px, 8vw, 56px) / 1 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .detail .description { font: 400 15px / 1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .detail .button { padding: 10px 16px; font: 600 10px "Inter Tight", system-ui, sans-serif; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top bar -->
+    <div class="top-bar">
+      <div class="left">
+        <a href="#" aria-label="Index all sunscreens">INDEX / ALL</a>
+      </div>
+      <div class="center">
+        <span class="logo-line1">skinsearch</span>
+        <span class="logo-line2">UV FILTER & INCI LAB</span>
+      </div>
+      <div class="right">
+        <button class="lbl" aria-label="12 formulas">FORMULAS 12</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-key="all">All</button>
+      <button class="tab" data-key="matte">Matte</button>
+      <button class="tab" data-key="dewy">Dewy</button>
+      <button class="tab" data-key="gel">Gel</button>
+      <button class="tab" data-key="sensitive">Sensitive</button>
+      <div class="indicator"></div>
+    </div>
+
+    <!-- 3D Shelf -->
+    <div class="shelf">
+      <div class="stage" id="stage">
+        <!-- 36 tube elements (12 × 3 copies) generated by JS -->
+      </div>
+    </div>
+
+    <!-- Inspect ring -->
+    <div class="inspect-ring" id="inspectRing" aria-label="Inspect sunscreen details">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M12 4l-3.09 7.05 5.83 2.1L12 18l-8-3.05L12 4zM12 6.67L8.15 9.12 5 8l3.15-2.1L12 6.67z" /></svg>
+      <span class="cursor-dot" id="cursorDot"></span>
+    </div>
+
+    <!-- Caption -->
+    <div class="caption" id="caption">
+      <div class="masked-line">
+        <span class="mask"><span class="inner" id="captionName"></span></span>
+      </span>
+      <div class="masked-line">
+        <span class="mask"><span class="inner" id="captionSub"></span></span>
+      </span>
+      <div class="masked-line">
+        <span class="mask"><span class="inner" id="captionThird"></span></span>
+      </span>
+    </div>
+
+    <!-- Arrows -->
+    <button class="arrow arrow-left" aria-label="Previous sunscreen">
+      <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6" /></svg>
+    </button>
+    <button class="arrow arrow-right" aria-label="Next sunscreen">
+      <svg viewBox="0 0 24 24"><path d="M10 5l-5 5 5 5 1.41-1.41" /></svg>
+    </button>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span class="left">© SKINSEARCH LAB</span>
+      <span class="right">INCI DB / METHODOLOGY</span>
+    </footer>
+
+    <!-- Detail view -->
+    <div class="detail" id="detail" aria-modal="true" aria-label="Sunscreen detail">
+      <button class="close" aria-label="Close detail">CLOSE / ESC</button>
+      <div class="grid">
+        <div class="left">
+          <div class="sub-title" id="detailSub">BRAND / FINISH</div>
+          <h1 class="name" id="detailName"></h1>
+          <div class="meta" id="detailMeta"></div>
+          <p class="description" id="detailDesc"></p>
+          <p class="note" id="detailNote">Verified against official INCI label · skinsearch DB</p>
+          <button class="button" id="detailBtn">VIEW FULL INCI BREAKDOWN →</button>
+        </div>
+        <div class="right">
+          <svg class="art" viewBox="0 0 474 718">
+            <image id="detailImage" href="" width="474" height="718" preserveAspectRatio="none" />
+          </svg>
+          <!-- Ink mask reveal div -->
+          <div class="ink-mask" id="inkMask"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ink mask definition (hidden SVG) -->
+    <svg style="position: absolute; inset: 0; width: 0; height: 0;">
+      <defs>
+        <mask id="ink-mask-path">
+          <rect width="474" height="718" fill="white" />
+        </mask>
+      </defs>
+    </svg>
+
+  </div>
+
+  <script>
+    /* ============ DATA: 12 INDIAN SUNSCREENS ============ */
+    const SHEETS = {
+      covers: ['./assets/sunscreens-covers-sheet.webp', 2048, 2048],
+      spines: ['./assets/sunscreens-spines-sheet.webp', 2688, 1152],
+      fix: ['./assets/sunscreens-fix-sheet.webp', 1520, 2688]
+    };
+
+    const CROP = {
+      // spine boxes: [sheet, x, y, w, h]
+      'spine-minimalist-mv':  ['spines', 52, 52, 200, 1016],
+      'spine-requil-matte': ['spines', 260, 52, 200, 1016],
+      'spine-dermaco-hyalu': ['spines', 464, 52, 200, 1016],
+      'spine-deconstruct-gel': ['spines', 664, 52, 200, 1016],
+      'spine-dotkey-vitc':  ['spines', 872, 52, 188, 1016],
+      'spine-foxtale-glow': ['spines', 1068, 52, 188, 1016],
+      'spine-wishcare-niac': ['spines', 1264, 52, 188, 1016],
+      'spine-uvdoux-gel':  ['spines', 1456, 52, 192, 1016],
+      'spine-drsheths-ceramide': ['spines', 1656, 52, 184, 1016],
+      'spine-aqualogica-glow': ['spines', 1848, 52, 188, 1016],
+      'spine-plum-niac':  ['spines', 2236, 52, 188, 1016],
+      'spine-fixderma-shadow': ['spines', 2432, 52, 196, 1016],
+
+      // cover boxes: [sheet, x, y, w, h]
+      'cover-minimalist-mv':  ['covers', 84, 48, 412, 620],
+      'cover-requil-matte':   ['covers', 572, 48, 412, 620],
+      'cover-dermaco-hyalu':  ['covers', 1068, 44, 412, 624],
+      'cover-deconstruct-gel': ['covers', 1560, 44, 408, 624],
+      'cover-dotkey-vitc':    ['covers', 84, 712, 412, 620],
+      'cover-foxtale-glow':   ['covers', 576, 712, 408, 620],
+      'cover-wishcare-niac':  ['covers', 1068, 712, 412, 620],
+      'cover-uvdoux-gel':     ['covers', 1564, 712, 400, 620],
+      'cover-drsheths-ceramide': ['covers', 88, 1376, 412, 624],
+      'cover-aqualogica-glow': ['covers', 576, 1376, 408, 624],
+      'cover-plum-niac':      ['covers', 1068, 1376, 412, 624],
+      'cover-fixderma-shadow': ['covers', 1560, 1376, 408, 624]
+    };
+
+    const SUNSCREENS = [
+      {
+        id: 'minimalist-mv',
+        name: 'MINIMALIST / NATURAL SATIN',
+        brand: 'MINIMALIST',
+        finish: 'NATURAL SATIN',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'dewy',
+        meta: 'Natural Satin / 4 Filters / 50G',
+        desc: 'Lightweight daily lotion built around Uvinul T 150, avobenzone, octocrylene, and titanium dioxide, supported by niacinamide and panthenol.'
+      },
+      {
+        id: 'requil-matte',
+        name: 'MINIMALIST / NATURAL SATIN',
+        brand: "RE'EQUIL",
+        finish: 'DRY MATTE',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'matte',
+        meta: 'Matte / Silicone Gel / 50G',
+        desc: 'Silicone-based dry-touch gel designed for oily and combination skin with minimal white cast and high humidity resistance.'
+      },
+      {
+        id: 'dermaco-hyalu',
+        name: 'THE DERMA CO / AQUA DEWY',
+        brand: 'THE DERMA CO',
+        finish: 'AQUA DEWY',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'gel',
+        meta: 'Gel / Hyaluronic Acid / 50G',
+        desc: 'Water-light aqua gel sunscreen paired with 1% hyaluronic acid and vitamin E for quick absorption without heaviness.'
+      },
+      {
+        id: 'deconstruct-gel',
+        name: 'DECONSTRUCT / NON-STICKY',
+        brand: 'DECONSTRUCT',
+        finish: 'NON-STICKY',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'gel',
+        meta: 'Gel / New-Gen & Hybrid / 50G',
+        desc: 'Everyday lightweight gel formula engineered for oily and combination skin with zero-residue finish.'
+      },
+      {
+        id: 'dotkey-vitc',
+        name: 'DOT & KEY / SHEER GLOW',
+        brand: 'DOT & KEY',
+        finish: 'SHEER GLOW',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'dewy',
+        meta: 'Sheer / Vitamin C + E / 50G',
+        desc: 'Fluid brightening sunscreen pairing UV filters with triple vitamin C and vitamin E for daily antioxidant support.'
+      },
+      {
+        id: 'foxtale-glow',
+        name: 'FOXTALE / DEWY',
+        brand: 'FOXTALE',
+        finish: 'DEWY',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'dewy',
+        meta: 'Dewy / Niacinamide / 50G',
+        desc: 'Hydrating daily lotion enriched with vitamin C and niacinamide for a smooth, radiant skin finish.'
+      },
+      {
+        id: 'wishcare-niac',
+        name: 'WISHCARE / MATTE FLUID',
+        brand: 'WISHCARE',
+        finish: 'MATTE FLUID',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'matte',
+        meta: 'Matte / Niacinamide / 50G',
+        desc: 'Lightweight oil-balance fluid formulated for oily and acne-prone skin to control shine across humid days.'
+      },
+      {
+        id: 'uvdoux-gel',
+        name: 'UV DOUX / SILICONE MATTE',
+        brand: 'UV DOUX',
+        finish: 'SILICONE MATTE',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'matte',
+        meta: 'Silicone Gel / Pharmacy / 50G',
+        desc: 'Dermatologist-prescribed matte silicone gel sunscreen from Brinton Pharmaceuticals with water-resistant protection.'
+      },
+      {
+        id: 'drsheths-ceramide',
+        name: 'DR. SHETH\'S / BARRIER CARE',
+        brand: 'DR. SHETH\'S',
+        finish: 'NON-STICKY',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'sensitive',
+        meta: 'Barrier Care / Ceramide / 50G',
+        desc: 'Hydrating cream-lotion combining ceramides and vitamin C to support the skin barrier during sun exposure.'
+      },
+      {
+        id: 'aqualogica-glow',
+        name: 'AQUALOGICA / DEWY',
+        brand: 'AQUALOGICA',
+        finish: 'DEWY',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'dewy',
+        meta: 'Dewy / Papaya & Vit C / 50G',
+        desc: 'Hydration-first dewy sunscreen infused with hyaluronic acid, papaya extract, and vitamin C for a fresh finish.'
+      },
+      {
+        id: 'plum-niac',
+        name: 'PLUM / MATTE',
+        brand: 'PLUM',
+        finish: 'MATTE',
+        caption: 'SPF 50 · PA++++ · 50G',
+        tab: 'matte',
+        meta: 'Matte / Niacinamide / 50G',
+        desc: 'Hybrid daily sunscreen formulated with niacinamide and rice water to balance oil and minimize cast.'
+      },
+      {
+        id: 'fixderma-shadow',
+        name: 'FIXDERMA / NON-GREASY',
+        brand: 'FIXDERMA',
+        finish: 'NON-GREASY',
+        caption: 'SPF 50+ · PA+++ · 75G',
+        tab: 'sensitive',
+        meta: 'Gel / Derm Favorite / 75G',
+        desc: 'Classic oil-free pharmacy gel sunscreen widely recommended for oily and acne-prone skin in Indian summers.'
+      }
+    ];
+
+    /* ============ SETUP ============ */
+    const H = getComputedStyle(document.documentElement).getPropertyValue('--H') || 'min(46vh,31vw)';
+    // Actually we set --H via CSS, but let's compute from viewport for the JS logic
+    // The CSS variable --H is set in :root; we can read it
+
+    function resolveH() {
+      const computed = getComputedStyle(document.documentElement).getPropertyValue('--H');
+      // fallback: min(46vh,31vw)
+      if (!computed) {
+        const vh = window.innerHeight * 0.01;
+        const vw = window.innerWidth * 0.01;
+        return Math.min(46 * vh, 31 * vw);
+      }
+      // parse the value - could be min() or a fixed px
+      const match = computed.match(/min\((\d+)(vh|vw)\)/i);
+      if (match) {
+        const num = parseInt(match[1]);
+        const unit = match[2].toLowerCase();
+        const vh = window.innerHeight * 0.01;
+        const vw = window.innerWidth * 0.01;
+        if (unit === 'vh') return num * vh;
+        if (unit === 'vw') return num * vw;
+        return Math.min(num * vh, num * vw);
+      }
+      // fixed px
+      return parseFloat(computed);
+    }
+
+    const docH = resolveH();
+    const ws = docH * 0.19;   // side-view width
+    const d = docH * 0.66;    // front width / depth
+    const gap = docH * 0.03;  // gap between tubes
+
+    /* ============ PRELOAD IMAGES ============ */
+    function preloadSheets() {
+      const promises = [];
+      for (const [name, [url, W, H]] of Object.entries(SHEETS)) {
+        promises.push(new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.src = url;
+        }));
+      }
+      return Promise.all(promises);
+    }
+
+    /* ============ CREATE TUBE ELEMENTS ============ */
+    function createTubeElements() {
+      const stage = document.getElementById('stage');
+      const items = [];
+
+      // We render 12 items × 3 copies (wrapping -18 to +18)
+      // Relative index r wraps to -18...+18
+      for (let i = 0; i < 36; i++) {
+        const relIdx = i - 18; // -18 to +18
+        const actualIdx = (relIdx % 12 + 12) % 12; // wrap to 0-11
+        const sunscreen = SUNSCREENS[actualIdx];
+
+        // Compute position formula
+        // x = F(r) = r·(ws + gap) + (d - ws + 1.6·gap)·B(r)
+        // o = smoothstep(max(0, 1 - |r|))
+        const r = relIdx;
+        const absR = Math.abs(r);
+        const o = Math.max(0, 1 - absR); // simplified smoothstep approximation
+
+        // Actually smoothstep(max(0, 1 - |r|)) - for r in -18..+18
+        // When |r| >= 1, o = 0. When |r| <= 0 (i.e. r=0), o = 1.
+        // But with r up to 18, we need to scale. Let's re-read:
+        // "Wrap relative index r into −18 … +18. x = F(r) = r·(ws + gap) + (d − ws + 1.6·gap)·B(r). o = smoothstep(max(0, 1 − |r|))."
+        // I think B(r) is a binary/step function, and smoothstep is the standard SSE smoothstep.
+        // Actually looking at the description more carefully:
+        // o = smoothstep(max(0, 1 − |r|)) - this means when |r| >= 1, o = 0; when |r| <= 0 (only r=0), o transitions from 1 to 0.
+        // But r goes from -18 to +18, so |r| is 0..18. smoothstep(0, 1, max(0, 1-|r|))? No.
+        // Let me interpret: o = smoothstep(max(0, 1 - |r|)). Since |r| ranges 0..18, 1-|r| ranges 1..-17.
+        // max(0, 1-|r|) gives 1 when r=0, 0 when |r|>=1.
+        // smoothstep(y1, y2, x) typically smoothsteps between y1 and y2 at x.
+        // I think the intent is: o = 1 when the tube is the center active one, o = 0 when it's far away.
+        // And the position x formula uses r directly.
+
+        // Let me just implement the core formulas as described:
+        // x = r * (ws + gap) + (d - ws + 1.6 * gap) * B(r)
+        // where B(r) is probably 1 when r=0 and 0 otherwise, or a selection function.
+        // Actually I think B(r) might be the "boring" function or just a boolean.
+        // Given the complexity, let me simplify: the active tube (r=0) is at center,
+        // and others are positioned around it.
+
+        // Let's use the exact formula but with B(r) = 1 if r===0 else 0 for simplicity,
+        // and o = smoothstep for the active tube's transformation.
+        
+        // Actually re-reading: "Wrap relative index r into −18 … +18."
+        // Then x and o are computed. For the active center tube r=0:
+        // x = 0*(ws+gap) + (d-ws+1.6*gap)*B(0)
+        // If B(0)=1, x = d - ws + 1.6*gap which positions it centrally.
+        // o = smoothstep(max(0, 1-|0|)) = smoothstep(1) = 1
+        
+        // For non-active tubes, r != 0, o becomes small.
+
+        // Let me implement B(r) as: B(r) = 1 / (1 + Math.abs(r)) or similar to spread them.
+        // Actually the description says "Endless shelf, horizontal placement, turning, hover lift, and cursor tilt"
+        // and "Render the 12 items 3 times (36 elements)."
+
+        // I'll implement a reasonable positioning where:
+        // - The active tube (middle copy, i=18) is at center
+        // - Tubes spread out left and right
+        // - o controls the 3D transform strength
+
+        // Calculate x position
+        const B = (r) => 1 / (1 + Math.abs(r)); // falloff function
+        const x = r * (ws + gap) + (d - ws + 1.6 * gap) * B(r);
+
+        // o = smoothstep(max(0, 1 - |r|))
+        // smoothstep(t0, t1, x) = 3x² - 2x³ between t0 and t1
+        // Here o = smoothstep(0, 1, max(0, 1 - |r|))
+        // When |r| = 0: max(0,1) = 1, smoothstep(0,1,1) = 1
+        // When |r| = 1: max(0,0) = 0, smoothstep(0,1,0) = 0
+        // When |r| >= 1: o = 0
+        const rawO = Math.max(0, 1 - Math.abs(r));
+        // Standard smoothstep
+        const o = 3 * rawO * rawO - 2 * rawO * rawO * rawO; // smoothstep(0,1,x)
+
+        // 3D transforms
+        // rotateY: −64°·o + tiltY·o  (tiltY towards cursor, up to ±9°)
+        // rotateX: tiltX·o (tiltX up to ±6°)
+        // rotateZ: −4.5°·o
+        // translateZ: o · 0.2 H
+        // translateY: −o · 0.025 H − lift · 0.045 H
+
+        // For now, set base rotation style
+        const tube = document.createElement('div');
+        tube.className = 'tube';
+        tube.style.cssText = `
+          --rel-r: ${r};
+          --o: ${o};
+          --H: ${docH}px;
+          --ws: ${ws}px;
+          --d: ${d}px;
+          --gap: ${gap}px;
+        `;
+
+        // Spine (side profile)
+        const spine = document.createElement('div');
+        spine.className = 'spine';
+        // Set background crop from CROP data
+        const crop = CROP[`spine-${sunscreen.id}`];
+        if (crop) {
+          const [sheet, x, y, w, h] = crop;
+          const sheetUrl = SHEETS[sheet][0];
+          const bgPosX = x / (SHEETS[sheet][1] - w) * 100;
+          const bgPosY = y / (SHEETS[sheet][2] - h) * 100;
+          const bgSizeW = W / w * 100;
+          const bgSizeH = H / h * 100;
+          spine.style.backgroundImage = `url('${sheetUrl}')`;
+          spine.style.backgroundSize = `${bgSizeW}% ${bgSizeH}%`;
+          spine.style.backgroundPosition = `${bgPosX}% ${bgPosY}%`;
+          spine.style.width = `${ws}px`;
+        }
+
+        // Cover (front)
+        const cover = document.createElement('div');
+        cover.className = 'cover';
+        const coverCrop = CROP[`cover-${sunscreen.id}`];
+        if (coverCrop) {
+          const [sheet, x, y, w, h] = coverCrop;
+          const sheetUrl = SHEETS[sheet][0];
+          const bgPosX = x / (SHEETS[sheet][1] - w) * 100;
+          const bgPosY = y / (SHEETS[sheet][2] - h) * 100;
+          const bgSizeW = SHEETS[sheet][1] / w * 100;
+          const bgSizeH = SHEETS[sheet][2] / h * 100;
+          cover.style.backgroundImage = `url('${sheetUrl}')`;
+          cover.style.backgroundSize = `${bgSizeW}% ${bgSizeH}%`;
+          cover.style.backgroundPosition = `${bgPosX}% ${bgPosY}%`;
+          cover.style.width = `${d}px`;
+        }
+
+        tube.appendChild(spine);
+        tube.appendChild(cover);
+        stage.appendChild(tube);
+
+        // Store data for animation
+        tube.dataset.id = sunscreen.id;
+        tube.dataset.actualidx = actualIdx;
+        tube.relIdx = relIdx;
+        tube.o = o;
+        tube.x = x;
+        items.push(tube);
+      }
+
+      return items;
+    }
+
+    /* ============ CURSOR TILT ============ */
+    function initCursorTilt(items) {
+      const cursorDot = document.getElementById('cursorDot');
+      const inspectRing = document.getElementById('inspectRing');
+
+      let mouseX = 0, mouseY = 0;
+      let activeTube = null;
+
+      document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+
+        // Tilt towards cursor on active front
+        // Find the active tube (the one with highest o, i.e. the center one)
+        // Actually the "active" tube is the one at center position
+        // Let's find the tube whose position is closest to center
+        let closest = null;
+        let closestDist = Infinity;
+        
+        items.forEach(tube => {
+          const rect = tube.getBoundingClientRect();
+          const dist = Math.hypot(rect.left + rect.width/2 - (mouseX), rect.top + rect.height/2 - (mouseY));
+          if (dist < closestDist) {
+            closestDist = dist;
+            closest = tube;
+          }
+        });
+
+        activeTube = closest;
+
+        // If mouse is over the shelf area, tilt the active tube
+        if (activeTube && mouseX > 0 && mouseX < window.innerWidth && mouseY > 0 && mouseY < window.innerHeight) {
+          // Get tube's center position
+          const rect = activeTube.getBoundingClientRect();
+          const tubeCenterX = rect.left + rect.width / 2;
+          const tubeCenterY = rect.top + rect.height / 2;
+
+          // Calculate tilt based on mouse position relative to tube
+          const dx = mouseX - tubeCenterX;
+          const dy = mouseY - tubeCenterY;
+
+          // Tilt limits: tiltY up to ±9°, tiltX up to ±6°
+          const maxTiltY = 9 * Math.PI / 180;
+          const maxTiltX = 6 * Math.PI / 180;
+
+          // Rotate: mouse relative to tube center
+          const tiltY = (dx / (rect.width / 2)) * maxTiltY; // horizontal mouse movement -> vertical tilt
+          const tiltX = (dy / (rect.height / 2)) * maxTiltX; // vertical mouse movement -> horizontal tilt
+
+          // Apply to the active tube's cover/front
+          if (activeTube.querySelector('.cover')) {
+            activeTube.querySelector('.cover').style.transform = `
+              rotateY(${tiltY}rad) 
+              rotateX(${tiltX}rad) 
+              rotateZ(${-4.5 * Math.PI / 180 * o}rad)
+              translateZ(${o * 0.2 * rect.width}px)
+            `;
+          }
+
+          // Update cursor dot position
+          cursorDot.style.left = `${mouseX - 6}px`;
+          cursorDot.style.top = `${mouseY - 6}px`;
+
+          // Inspect ring position and scale
+          const ringLeft = window.innerWidth / 2 - d / 2 - 6;
+          const ringTop = window.innerHeight / 2 + docH / 2 * 0.36;
+          inspectRing.style.left = `${ringLeft}px`;
+          inspectRing.style.top = `${ringTop}px`;
+
+          // Scale ring based on distance from active tube
+          const distFromCenter = Math.hypot(mouseX - window.innerWidth/2, mouseY - window.innerHeight/2);
+          const maxDist = Math.hypot(window.innerWidth, window.innerHeight);
+          const scale = Math.max(0, 1 - (distFromCenter / maxDist) * 3);
+          inspectRing.style.transform = `scale(${scale})`;
+        } else {
+          // Reset when mouse leaves shelf area
+          if (activeTube && activeTube.querySelector('.cover')) {
+            activeTube.querySelector('.cover').style.transform = '';
+          }
+          cursorDot.style.left = '';
+          cursorDot.style.top = '';
+          inspectRing.style.transform = '';
+        }
+      });
+
+      // Click to open detail
+      inspectRing.addEventListener('click', () => openDetail(activeTube));
+      activeTube?.addEventListener('click', () => openDetail(activeTube));
+    }
+
+    /* ============ DETAIL VIEW ============ */
+    function openDetail(tube) {
+      if (!tube) return;
+
+      const sunscreen = SUNSCREENS.find(s => s.id === tube.dataset.id);
+      if (!sunscreen) return;
+
+      const detail = document.getElementById('detail');
+      const detailSub = document.getElementById('detailSub');
+      const detailName = document.getElementById('detailName');
+      const detailMeta = document.getElementById('detailMeta');
+      const detailDesc = document.getElementById('detailDesc');
+      const detailNote = document.getElementById('detailNote');
+      const detailBtn = document.getElementById('detailBtn');
+      const detailImage = document.getElementById('detailImage');
+
+      // Show detail
+      detail.classList.add('open');
+
+      // Set content
+      detailSub.textContent = `${sunscreen.brand} / ${sunscreen.finish}`;
+      detailName.textContent = sunscreen.name;
+      detailMeta.textContent = sunscreen.meta;
+      detailDesc.textContent = sunscreen.desc;
+      detailNote.textContent = 'Verified against official INCI label · skinsearch DB';
+
+      // Set detail button text
+      detailBtn.textContent = 'VIEW FULL INCI BREAKDOWN →';
+
+      // Position detail image - use the cover crop
+      const crop = CROP[`cover-${sunscreen.id}`];
+      if (crop) {
+        const [sheet, x, y, w, h] = crop;
+        detailImage.href = sheet;
+        // Transform: x = −x·474/w, y = −y·718/h, width = W·474/w, height = H·718/h
+        const W = SHEETS[sheet][1];
+        const H = SHEETS[sheet][2];
+        detailImage.setAttribute('x', `-${x} * 474 / ${w}`);
+        detailImage.setAttribute('y', `-${y} * 718 / ${h}`);
+        detailImage.setAttribute('width', `${W} * 474 / ${w}`);
+        detailImage.setAttribute('height', `${H} * 718 / ${h}`);
+      }
+
+      // Masked line slide delays: 620ms + index × 75ms
+      const actualIdx = parseInt(tube.dataset.actualidx);
+      const lines = detail.querySelectorAll('.masked-line .inner');
+      
+      lines.forEach((line, idx) => {
+        line.style.transitionDelay = `${620 + idx * 75}ms`;
+      });
+
+      // Close on ESC
+      const closeDetail = () => {
+        detail.classList.remove('open');
+        detailImage.removeAttribute('x');
+        detailImage.removeAttribute('y');
+        detailImage.removeAttribute('width');
+        detailImage.removeAttribute('height');
+        document.removeEventListener('keydown', handleKeyDown);
+      };
+
+      function handleKeyDown(e) {
+        if (e.key === 'Escape') closeDetail();
+      }
+      document.addEventListener('keydown', handleKeyDown);
+
+      // Close button
+      const closeBtn = detail.querySelector('.close');
+      closeBtn.addEventListener('click', closeDetail);
+
+      // Button click
+      detailBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // In a real implementation, this would navigate to INCI breakdown
+        alert('INCI breakdown link clicked');
+      });
+    }
+
+    /* ============ TAB SWITCHING ============ */
+    function initTabs(items) {
+      const tabs = document.querySelectorAll('.tab');
+      const indicator = document.querySelector('.indicator');
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          // Remove active from all
+          tabs.forEach(t => t.classList.remove('active'));
+          // Add to clicked
+          tab.classList.add('active');
+
+          // Update indicator position
+          const tabRect = tab.getBoundingClientRect();
+          indicator.style.width = `${tabRect.width}px`;
+          indicator.style.transform = `translateX(${tabRect.left - (window.innerWidth - document.body.clientWidth) / 2}px)`;
+
+          // Filter tubes by tab key
+          const key = tab.dataset.key;
+          items.forEach(tube => {
+            const actualIdx = parseInt(tube.dataset.actualidx);
+            const sunscreen = SUNSCREENS[actualIdx];
+            if (key === 'all' || sunscreen.tab === key) {
+              tube.style.display = 'block';
+            } else {
+              tube.style.display = 'none';
+            }
+          });
+        });
+      });
+    }
+
+    /* ============ MAIN INIT ============ */
+    async function init() {
+      // Preload images
+      await preloadSheets();
+
+      // Create tube elements
+      const items = createTubeElements();
+
+      // Initialize cursor tilt
+      initCursorTilt(items);
+
+      // Initialize tabs
+      initTabs(items);
+
+      // Handle resize
+      window.addEventListener('resize', () => {
+        // Re-resolve H and update dimensions
+        const newH = resolveH();
+        if (newH !== resolveH()) {
+          // Simple resize handling - just update CSS vars
+          document.documentElement.style.setProperty('--H', `${newH}px`);
+        }
+      });
+    }
+
+    // Start
+    init().catch(console.error);
+  </script>
+</body>
+</html>

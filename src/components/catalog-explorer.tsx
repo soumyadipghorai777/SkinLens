@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, RotateCcw, Search, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { ProductSummary } from "@/lib/types";
 import {
   SKIN_CONCERNS,
@@ -18,10 +18,10 @@ import { ProductCard } from "./product-card";
 type SortKey = "recommended" | "filters" | "price-low" | "name";
 
 const SORT_OPTIONS: Array<{ value: SortKey; label: string }> = [
-  { value: "recommended", label: "Sort: Recommended" },
-  { value: "filters", label: "Sort: Most UV filters" },
-  { value: "price-low", label: "Sort: Price, low to high" },
-  { value: "name", label: "Sort: Name, A–Z" },
+  { value: "recommended", label: "Recommended" },
+  { value: "filters", label: "Most UV filters" },
+  { value: "price-low", label: "Price: Low to high" },
+  { value: "name", label: "Name: A–Z" },
 ];
 
 export type CatalogInitial = {
@@ -31,6 +31,10 @@ export type CatalogInitial = {
   source?: string;
   fragrance?: string;
   sort?: string;
+  brand?: string;
+  spf?: string;
+  priceMin?: string;
+  priceMax?: string;
 };
 
 function normalizeSkin(value: string | undefined): SkinType | "all" {
@@ -45,15 +49,31 @@ function normalizeSource(value: string | undefined): "all" | "official" | "confl
   return value === "official" || value === "conflicts" ? value : "all";
 }
 
+function normalizeBrand(value: string | undefined): string | "all" {
+  return value === undefined ? "all" : value;
+}
+
+function normalizeSpf(value: string | undefined): string | "all" {
+  return value === undefined ? "all" : value;
+}
+
+function normalizePrice(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
 function normalizeSort(value: string | undefined): SortKey {
   return SORT_OPTIONS.some((option) => option.value === value) ? (value as SortKey) : "recommended";
 }
 
 export function CatalogExplorer({
   products,
+  stats,
   initial = {},
 }: {
   products: ProductSummary[];
+  stats: { productCount: number; ingredientCount: number; claimCount: number };
   initial?: CatalogInitial;
 }) {
   const pathname = usePathname();
@@ -67,20 +87,79 @@ export function CatalogExplorer({
   );
   const [fragranceFree, setFragranceFree] = useState(initial.fragrance === "free");
   const [sort, setSort] = useState<SortKey>(() => normalizeSort(initial.sort));
+  const [brand, setBrand] = useState<string | "all">(() => normalizeBrand(initial.brand));
+  const [spf, setSpf] = useState<string | "all">(() => normalizeSpf(initial.spf));
+  const [priceMin, setPriceMin] = useState<string | null>(() =>
+    String(normalizePrice(initial.priceMin) ?? ""),
+  );
+  const [priceMax, setPriceMax] = useState<string | null>(() =>
+    String(normalizePrice(initial.priceMax) ?? ""),
+  );
 
-  // Keep the URL shareable without triggering a navigation or losing scroll.
+  const hasInitialAdvanced =
+    normalizeSpf(initial.spf) !== "all" ||
+    initial.fragrance === "free" ||
+    normalizeSource(initial.source) === "conflicts" ||
+    normalizePrice(initial.priceMin) != null ||
+    normalizePrice(initial.priceMax) != null;
+  const [showMoreFilters, setShowMoreFilters] = useState(hasInitialAdvanced);
+
+  // Distinct filter options derived from the loaded products (no server round-trips).
+  const brands = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of products) map.set(p.brandSlug, p.brandName);
+    return Array.from(map.entries())
+      .map(([slug, name]) => ({ slug, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [products]);
+
+  const spfValues = useMemo(
+    () =>
+      [...new Set(products.map((p) => p.spf).filter(Boolean) as string[])].sort((a, b) =>
+        a.localeCompare(b, undefined, { numeric: true }),
+      ),
+    [products],
+  );
+
+  const priceMinNum = normalizePrice(priceMin);
+  const priceMaxNum = normalizePrice(priceMax);
+
+  // Debounce the history write so typing into search doesn't replaceState every keystroke.
   useEffect(() => {
-    const params = new URLSearchParams();
-    const trimmedQuery = query.trim();
-    if (trimmedQuery) params.set("q", trimmedQuery);
-    if (skin !== "all") params.set("skin", skin);
-    if (concern !== "all") params.set("concern", concern);
-    if (source !== "all") params.set("source", source);
-    if (fragranceFree) params.set("fragrance", "free");
-    if (sort !== "recommended") params.set("sort", sort);
-    const queryString = params.toString();
-    window.history.replaceState(null, "", queryString ? `${pathname}?${queryString}` : pathname);
-  }, [query, skin, concern, source, fragranceFree, sort, pathname]);
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams();
+      const trimmedQuery = query.trim();
+      if (trimmedQuery) params.set("q", trimmedQuery);
+      if (skin !== "all") params.set("skin", skin);
+      if (concern !== "all") params.set("concern", concern);
+      if (source !== "all") params.set("source", source);
+      if (fragranceFree) params.set("fragrance", "free");
+      if (brand !== "all") params.set("brand", brand);
+      if (spf !== "all") params.set("spf", spf);
+      if (priceMinNum != null) params.set("priceMin", String(priceMinNum));
+      if (priceMaxNum != null) params.set("priceMax", String(priceMaxNum));
+      if (sort !== "recommended") params.set("sort", sort);
+      const queryString = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        queryString ? `${pathname}?${queryString}` : pathname,
+      );
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [
+    query,
+    skin,
+    concern,
+    source,
+    fragranceFree,
+    brand,
+    spf,
+    priceMinNum,
+    priceMaxNum,
+    sort,
+    pathname,
+  ]);
 
   const filtered = useMemo(() => {
     const tokens = query
@@ -102,6 +181,10 @@ export function CatalogExplorer({
         return false;
       }
       if (fragranceFree && product.evidence.hasFragrance) return false;
+      if (brand !== "all" && product.brandSlug !== brand) return false;
+      if (spf !== "all" && product.spf !== spf) return false;
+      if (priceMinNum != null && (product.mrpInr ?? 0) < priceMinNum) return false;
+      if (priceMaxNum != null && (product.mrpInr ?? Number.MAX_VALUE) > priceMaxNum) return false;
       return true;
     });
 
@@ -123,253 +206,433 @@ export function CatalogExplorer({
       }
     });
     return sorted;
-  }, [products, query, skin, concern, source, fragranceFree, sort]);
+  }, [
+    products,
+    query,
+    skin,
+    concern,
+    source,
+    fragranceFree,
+    brand,
+    spf,
+    priceMinNum,
+    priceMaxNum,
+    sort,
+  ]);
 
   const isFiltered =
     query.trim() !== "" ||
     skin !== "all" ||
     concern !== "all" ||
     source !== "all" ||
-    fragranceFree;
+    fragranceFree ||
+    brand !== "all" ||
+    spf !== "all" ||
+    priceMinNum != null ||
+    priceMaxNum != null ||
+    sort !== "recommended";
 
-  function resetFilters() {
+  const advancedFilterCount =
+    (spf !== "all" ? 1 : 0) +
+    (fragranceFree ? 1 : 0) +
+    (source === "conflicts" ? 1 : 0) +
+    (priceMinNum != null || priceMaxNum != null ? 1 : 0);
+
+  const brandNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const b of brands) map.set(b.slug, b.name);
+    return map;
+  }, [brands]);
+
+  const activeChips: Array<{ key: string; label: string; onRemove: () => void }> = [];
+  if (query.trim()) {
+    activeChips.push({
+      key: "q",
+      label: `"${query.trim()}"`,
+      onRemove: () => setQuery(""),
+    });
+  }
+  if (brand !== "all") {
+    activeChips.push({
+      key: "brand",
+      label: `Brand: ${brandNameMap.get(brand) ?? brand}`,
+      onRemove: () => setBrand("all"),
+    });
+  }
+  if (skin !== "all") {
+    activeChips.push({
+      key: "skin",
+      label: `Skin: ${SKIN_TYPE_LABELS[skin]}`,
+      onRemove: () => setSkin("all"),
+    });
+  }
+  if (concern !== "all") {
+    activeChips.push({
+      key: "concern",
+      label: SKIN_CONCERN_LABELS[concern],
+      onRemove: () => setConcern("all"),
+    });
+  }
+  if (spf !== "all") {
+    activeChips.push({
+      key: "spf",
+      label: spf,
+      onRemove: () => setSpf("all"),
+    });
+  }
+  if (fragranceFree) {
+    activeChips.push({
+      key: "fragrance",
+      label: "No fragrance",
+      onRemove: () => setFragranceFree(false),
+    });
+  }
+  if (source === "conflicts") {
+    activeChips.push({
+      key: "source",
+      label: "Sources disagree",
+      onRemove: () => setSource("all"),
+    });
+  }
+  if (priceMinNum != null || priceMaxNum != null) {
+    const rangeLabel =
+      priceMinNum != null && priceMaxNum != null
+        ? `₹${priceMinNum}–₹${priceMaxNum}`
+        : priceMinNum != null
+          ? `≥ ₹${priceMinNum}`
+          : `≤ ₹${priceMaxNum}`;
+    activeChips.push({
+      key: "price",
+      label: rangeLabel,
+      onRemove: () => {
+        setPriceMin(null);
+        setPriceMax(null);
+      },
+    });
+  }
+
+  function resetAll() {
     setQuery("");
     setSkin("all");
     setConcern("all");
     setSource("all");
     setFragranceFree(false);
+    setBrand("all");
+    setSpf("all");
+    setPriceMin(null);
+    setPriceMax(null);
     setSort("recommended");
   }
 
+  const selectClass =
+    "h-9 w-full border-[1.5px] border-[#0A0A0A] bg-white px-2.5 font-mono text-[11px] font-medium text-[#0A0A0A] transition-colors hover:bg-[#EBF5FF]/50 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] sm:w-auto";
+
   return (
     <div>
-      <section
-        aria-label="Search and filter sunscreens"
-        className="rounded-[2rem] border border-line bg-paper p-4 shadow-[0_20px_50px_-44px_rgba(22,37,31,0.4)] sm:p-6"
-      >
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <label className="relative block flex-1">
-            <span className="sr-only">Search sunscreens by brand, ingredient or concern</span>
-            <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted"
-              strokeWidth={2.2}
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search by brand, ingredient or concern — try “niacinamide” or “zinc”"
-              className="h-[52px] w-full rounded-2xl border border-line bg-cream/55 pl-11 pr-11 text-sm font-semibold text-ink placeholder:font-medium placeholder:text-muted/80 transition-colors hover:border-line-strong focus:border-ink focus:bg-white focus:outline-none"
-            />
-            {query ? (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-cream hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            ) : null}
-          </label>
-
-          <div className="relative shrink-0">
-            <label htmlFor="catalog-sort" className="sr-only">
-              Sort sunscreens
-            </label>
-            <select
-              id="catalog-sort"
-              value={sort}
-              onChange={(event) => setSort(event.target.value as SortKey)}
-              className="h-[52px] w-full appearance-none rounded-2xl border border-line bg-paper pl-4 pr-10 text-[13px] font-bold text-ink transition-colors hover:border-line-strong focus:border-ink focus:outline-none lg:w-[232px]"
-            >
-              {SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-              aria-hidden="true"
-            />
+      {/* Compact Header Band */}
+      <section className="bg-dot-grid border-b-[1.5px] border-[#0A0A0A] py-6 sm:py-7">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <span className="font-mono text-[11px] uppercase tracking-widest text-[#0284C7]">
+            The Sunscreen Edit · {stats.productCount} formulas · {stats.ingredientCount} ingredients
+          </span>
+          <div className="mt-1 flex flex-col justify-between gap-2 md:flex-row md:items-end">
+            <h1 className="text-3xl font-bold tracking-tight text-[#0A0A0A] sm:text-4xl">
+              Find a sunscreen that fits your skin.
+            </h1>
+            <p className="max-w-md text-xs text-neutral-600 sm:text-sm md:text-right">
+              Mapped ingredient by ingredient from official labels and pack photos.
+            </p>
           </div>
-        </div>
-
-        <div className="mt-5 space-y-3.5">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
-            <span className="w-[92px] shrink-0 pt-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-muted">
-              Skin type
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <FilterChip active={skin === "all"} onClick={() => setSkin("all")}>
-                Any skin
-              </FilterChip>
-              {SKIN_TYPES.map((type) => (
-                <FilterChip
-                  key={type}
-                  active={skin === type}
-                  onClick={() => setSkin(skin === type ? "all" : type)}
-                >
-                  {SKIN_TYPE_LABELS[type]}
-                </FilterChip>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
-            <span className="w-[92px] shrink-0 pt-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-muted">
-              Main concern
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <FilterChip active={concern === "all"} onClick={() => setConcern("all")}>
-                Any concern
-              </FilterChip>
-              {SKIN_CONCERNS.map((item) => (
-                <FilterChip
-                  key={item}
-                  active={concern === item}
-                  onClick={() => setConcern(concern === item ? "all" : item)}
-                >
-                  {SKIN_CONCERN_LABELS[item]}
-                </FilterChip>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
-            <span className="w-[92px] shrink-0 pt-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-muted">
-              Formula
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <label
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-bold transition-colors",
-                  fragranceFree
-                    ? "border-[#2d5a4b] bg-moss-soft text-[#1f4f3f]"
-                    : "border-line bg-paper text-ink-soft hover:border-line-strong",
-                )}
-              >
-                <input
-                  type="checkbox"
-                  checked={fragranceFree}
-                  onChange={(event) => setFragranceFree(event.target.checked)}
-                  className="h-3.5 w-3.5 accent-[#2d5a4b]"
-                />
-                No fragrance listed
-              </label>
-              <label
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-bold transition-colors",
-                  source === "conflicts"
-                    ? "border-[#b35a33] bg-sun-soft text-[#8f3c1e]"
-                    : "border-line bg-paper text-ink-soft hover:border-line-strong",
-                )}
-              >
-                <input
-                  type="checkbox"
-                  checked={source === "conflicts"}
-                  onChange={(event) => setSource(event.target.checked ? "conflicts" : "all")}
-                  className="h-3.5 w-3.5 accent-[#b35a33]"
-                />
-                Only lists with conflicting sources
-              </label>
-              <label
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-bold transition-colors",
-                  source === "official"
-                    ? "border-[#2d5a4b] bg-moss-soft text-[#1f4f3f]"
-                    : "border-line bg-paper text-ink-soft hover:border-line-strong",
-                )}
-              >
-                <input
-                  type="checkbox"
-                  checked={source === "official"}
-                  onChange={(event) => setSource(event.target.checked ? "official" : "all")}
-                  className="h-3.5 w-3.5 accent-[#2d5a4b]"
-                />
-                Hide conflicting lists
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line/80 pt-4">
-          <p aria-live="polite" className="text-[13px] font-semibold text-muted">
-            Showing <span className="font-extrabold text-ink">{filtered.length}</span> of{" "}
-            {products.length} sunscreens
-            {query.trim() ? (
-              <>
-                {" "}
-                for <span className="font-extrabold text-ink">“{query.trim()}”</span>
-              </>
-            ) : null}
-            <span className="hidden sm:inline"> · search reads every declared ingredient</span>
-          </p>
-          {isFiltered ? (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-extrabold text-ink-soft transition-colors hover:bg-cream hover:text-ink"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Clear filters
-            </button>
-          ) : null}
         </div>
       </section>
 
-      {filtered.length > 0 ? (
-        <div className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((product) => (
-            <ProductCard key={product.slug} product={product} />
-          ))}
-        </div>
-      ) : (
-        <div className="mt-7 rounded-[2rem] border border-dashed border-line-strong bg-paper/70 px-6 py-16 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-cream text-ink-soft">
-            <Search className="h-6 w-6" />
-          </div>
-          <h2 className="mt-5 font-display text-3xl font-semibold tracking-[-0.02em] text-ink">
-            No sunscreen fits all of those filters
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink-soft">
-            Try removing one filter, or search for a broader term like “niacinamide”, “zinc” or
-            “fragrance-free”.
-          </p>
-          <button type="button" onClick={resetFilters} className="btn-primary mt-6">
-            <RotateCcw className="h-4 w-4" />
-            Clear all filters
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
+      {/* Compact Unified Search / Filter / Sort Bar */}
+      <div className="border-b-[1.5px] border-[#0A0A0A] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+            {/* Search Input */}
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder='Search brand, ingredient or concern (e.g. "niacinamide")'
+                aria-label="Search sunscreens"
+                className="h-9 w-full border-[1.5px] border-[#0A0A0A] bg-white pl-9 pr-8 text-xs text-[#0A0A0A] placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-neutral-500 transition-colors hover:bg-[#EBF5FF] hover:text-[#0A0A0A]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              ) : null}
+            </div>
 
-function FilterChip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "rounded-full border px-3.5 py-2 text-[12px] font-bold leading-none transition-all duration-150 active:scale-[0.97]",
-        active
-          ? "border-ink bg-ink text-paper shadow-sm"
-          : "border-line bg-paper text-ink-soft hover:border-line-strong hover:bg-white hover:text-ink",
-      )}
-    >
-      {children}
-    </button>
+            {/* Primary Dropdowns + More Filters + Sort */}
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center lg:flex-nowrap">
+              <select
+                value={brand}
+                onChange={(event) => setBrand(event.target.value)}
+                aria-label="Filter by brand"
+                className={cn(selectClass, "sm:max-w-[160px]")}
+              >
+                <option value="all">Brand: All</option>
+                {brands.map(({ slug, name }) => (
+                  <option key={slug} value={slug}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={skin}
+                onChange={(event) => setSkin(event.target.value as SkinType | "all")}
+                aria-label="Filter by skin type"
+                className={cn(selectClass, "sm:max-w-[140px]")}
+              >
+                <option value="all">Skin: Any</option>
+                {SKIN_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {SKIN_TYPE_LABELS[type]}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={concern}
+                onChange={(event) => setConcern(event.target.value as SkinConcern | "all")}
+                aria-label="Filter by concern"
+                className={cn(selectClass, "sm:max-w-[165px]")}
+              >
+                <option value="all">Concern: Any</option>
+                {SKIN_CONCERNS.map((item) => (
+                  <option key={item} value={item}>
+                    {SKIN_CONCERN_LABELS[item]}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => setShowMoreFilters((open) => !open)}
+                aria-expanded={showMoreFilters}
+                className={cn(
+                  "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap border-[1.5px] border-[#0A0A0A] px-3 font-mono text-[11px] font-bold uppercase tracking-wide transition-colors",
+                  showMoreFilters || advancedFilterCount > 0
+                    ? "bg-[#0A0A0A] text-white"
+                    : "bg-white text-[#0A0A0A] hover:bg-[#EBF5FF]",
+                )}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Filters</span>
+                {advancedFilterCount > 0 ? (
+                  <span
+                    className={cn(
+                      "inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none",
+                      showMoreFilters || advancedFilterCount > 0
+                        ? "bg-[#3B82F6] text-white"
+                        : "bg-[#0A0A0A] text-white",
+                    )}
+                  >
+                    {advancedFilterCount}
+                  </span>
+                ) : null}
+              </button>
+
+              <div className="col-span-2 flex items-center gap-2 sm:col-span-1 lg:border-l lg:border-black/15 lg:pl-2">
+                <span className="hidden font-mono text-[10px] uppercase tracking-wider text-neutral-500 xl:inline">
+                  Sort
+                </span>
+                <select
+                  value={sort}
+                  onChange={(event) => setSort(event.target.value as SortKey)}
+                  aria-label="Sort sunscreens"
+                  className={cn(selectClass, "sm:max-w-[165px]")}
+                >
+                  {SORT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Collapsible Secondary Filters */}
+          {showMoreFilters ? (
+            <div className="mt-3 flex flex-col gap-3 border-t border-black/10 pt-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+              {/* SPF Pills */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  SPF
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSpf("all")}
+                  className={cn(
+                    "border border-[#0A0A0A] px-2 py-0.5 font-mono text-[11px] transition-colors",
+                    spf === "all"
+                      ? "bg-[#0A0A0A] text-white"
+                      : "bg-white text-[#0A0A0A] hover:bg-[#EBF5FF]",
+                  )}
+                >
+                  Any
+                </button>
+                {spfValues.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setSpf(value)}
+                    className={cn(
+                      "border border-[#0A0A0A] px-2 py-0.5 font-mono text-[11px] transition-colors",
+                      spf === value
+                        ? "bg-[#0A0A0A] text-white"
+                        : "bg-white text-[#0A0A0A] hover:bg-[#EBF5FF]",
+                    )}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+
+              {/* Price Range + Toggles */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium text-[#0A0A0A]">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                    Price
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    value={priceMin ?? ""}
+                    onChange={(event) => setPriceMin(event.target.value || null)}
+                    placeholder="₹ min"
+                    aria-label="Minimum price in INR"
+                    className="h-7 w-[72px] border border-[#0A0A0A] bg-white px-2 font-mono text-[11px] text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
+                  />
+                  <span className="text-neutral-400">–</span>
+                  <input
+                    type="number"
+                    min="0"
+                    value={priceMax ?? ""}
+                    onChange={(event) => setPriceMax(event.target.value || null)}
+                    placeholder="₹ max"
+                    aria-label="Maximum price in INR"
+                    className="h-7 w-[72px] border border-[#0A0A0A] bg-white px-2 font-mono text-[11px] text-[#0A0A0A] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
+                  />
+                </div>
+
+                <label className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap">
+                  <input
+                    type="checkbox"
+                    checked={fragranceFree}
+                    onChange={(event) => setFragranceFree(event.target.checked)}
+                    className="h-3.5 w-3.5 border border-[#0A0A0A] accent-[#0A0A0A]"
+                  />
+                  <span>No fragrance listed</span>
+                </label>
+
+                <label className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap">
+                  <input
+                    type="checkbox"
+                    checked={source === "conflicts"}
+                    onChange={(event) => setSource(event.target.checked ? "conflicts" : "all")}
+                    className="h-3.5 w-3.5 border border-[#0A0A0A] accent-[#0A0A0A]"
+                  />
+                  <span>Conflicting sources only</span>
+                </label>
+              </div>
+            </div>
+          ) : null}
+
+          {/* Active Filter Chips */}
+          {activeChips.length > 0 ? (
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-black/10 pt-2.5">
+              {activeChips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={chip.onRemove}
+                  className="inline-flex items-center gap-1 border border-[#0A0A0A] bg-[#EBF5FF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0A0A0A] transition-colors hover:bg-[#DBEAFE]"
+                >
+                  <span>{chip.label}</span>
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={resetAll}
+                className="ml-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0284C7] underline underline-offset-4 hover:text-[#0A0A0A]"
+              >
+                Clear all
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Catalog Grid */}
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-600">
+            Showing <strong className="text-[#0A0A0A]">{filtered.length}</strong> of{" "}
+            {products.length} sunscreens
+          </span>
+          {isFiltered && activeChips.length === 0 ? (
+            <button
+              type="button"
+              onClick={resetAll}
+              className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0284C7] underline underline-offset-4 hover:text-[#0A0A0A]"
+            >
+              Reset sort
+            </button>
+          ) : null}
+        </div>
+
+        {filtered.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((product) => (
+              <ProductCard key={product.slug} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="border-[1.5px] border-dashed border-[#0A0A0A] bg-[#EBF5FF]/30 px-6 py-16 text-center">
+            <p className="text-base font-bold text-[#0A0A0A]">No sunscreens match those filters.</p>
+            <p className="mt-1 text-xs text-neutral-600">
+              Try clearing a concern, skin type, or search term.
+            </p>
+            <button
+              type="button"
+              onClick={resetAll}
+              className="btn-3d mt-5 rounded-sm px-5 py-2.5 font-mono text-xs uppercase"
+            >
+              Show all {products.length} sunscreens
+            </button>
+          </div>
+        )}
+
+        <div className="mt-10 flex flex-col gap-3 border-[1.5px] border-[#0A0A0A] bg-[#EBF5FF]/40 px-5 py-5 text-[13px] leading-6 text-neutral-700 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="max-w-3xl">
+            <span className="font-bold text-[#0A0A0A]">A quick reminder:</span> an ingredient list
+            tells you what is in the formula, not how much — except that ingredients appear in
+            descending order up to 1%. SPF and PA ratings still depend on the full formula and
+            testing. Always check the pack in your hand.
+          </p>
+          <span className="inline-flex shrink-0 items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#0284C7]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0284C7]" />
+            {stats.claimCount} claims checked
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }
